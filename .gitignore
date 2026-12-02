@@ -22,3 +22,22 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# API 키 및 비밀 정보 
+.env
+.env.local
+
+# 파이썬 (데이터 전처리 / 백엔드)
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# 프론트엔드 (Vue / Node)
+node_modules/
+dist/
+build/
+
+# OS 자동 생성 파일
+.DS_Store
+Thumbs.db

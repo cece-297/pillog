@@ -1,5 +1,5 @@
 CREATE DATABASE IF NOT EXISTS pilllog_db DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE pilllog_db;
+USE pillog_db;
 
 -- 1. 회원 (로그인, 내 정보 조회/수정)
 CREATE TABLE member (

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pilllog.backend.nutrient.mapper.TakingListMapper">
+
+	<select id="findByMemberId" resultType="com.pilllog.backend.nutrient.dto.TakingListDto">
+		SELECT t.member_id, t.product_id, p.product_name, t.is_taking, t.start_at
+		FROM takinglist t
+		JOIN product p ON t.product_id = p.product_id
+		WHERE t.member_id = #{memberId}
+		ORDER BY t.start_at DESC
+	</select>
+
+	<insert id="insert">
+		INSERT INTO takinglist (member_id, product_id)
+		VALUES (#{memberId}, #{productId})
+	</insert>
+
+	<update id="updateIsTaking">
+		UPDATE takinglist
+		SET is_taking = #{isTaking}
+		WHERE member_id = #{memberId} AND product_id = #{productId}
+	</update>
+
+	<delete id="delete">
+		DELETE FROM takinglist
+		WHERE member_id = #{memberId} AND product_id = #{productId}
+	</delete>
+
+</mapper>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pilllog.backend.nutrient.mapper.ProductMapper">
+
+	<select id="findAll" resultType="com.pilllog.backend.nutrient.dto.ProductDto">
+		SELECT p.*, b.brand_name, s.shape_name
+		FROM product p
+		JOIN brand b ON p.brand_id = b.brand_id
+		JOIN shape s ON p.shape_id = s.shape_id
+		ORDER BY p.product_id
+	</select>
+
+	<select id="findById" resultType="com.pilllog.backend.nutrient.dto.ProductDto">
+		SELECT p.*, b.brand_name, s.shape_name
+		FROM product p
+		JOIN brand b ON p.brand_id = b.brand_id
+		JOIN shape s ON p.shape_id = s.shape_id
+		WHERE p.product_id = #{productId}
+	</select>
+
+</mapper>

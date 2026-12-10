@@ -1,4 +1,4 @@
-package com.pilllog.backend;
+package com.pillog.backend;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -41,3 +41,6 @@ build/
 # OS 자동 생성 파일
 .DS_Store
 Thumbs.db
+
+# application.properties 숨김 
+application.properties

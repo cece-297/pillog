@@ -72,3 +72,76 @@ CREATE TABLE takinglist (
   CONSTRAINT fk_take_product FOREIGN KEY (product_id) REFERENCES product(product_id)
 );
 
+
+-- 7. 유효성분 (영양성분 및 고시형 기능성원료)
+CREATE TABLE nutrient (
+  nutrient_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  nutrient_name VARCHAR(100) NOT NULL UNIQUE,
+  functionality VARCHAR(1000) NOT NULL,
+  caution VARCHAR(1000) NULL
+);
+
+-- 8. 기능성 태그 (탐색 화면 필터 칩: 면역, 뼈·관절 등)
+CREATE TABLE function_tag (
+  function_tag_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  function_tag_name VARCHAR(100) NOT NULL UNIQUE
+);
+
+-- 9. 유효성분-기능성태그 매핑 (N:M)
+CREATE TABLE nutrient_function_tag (
+  nutrient_id INT NOT NULL,
+  function_tag_id INT NOT NULL,
+  PRIMARY KEY (nutrient_id, function_tag_id),
+  CONSTRAINT fk_nft_nutrient FOREIGN KEY (nutrient_id) REFERENCES nutrient(nutrient_id),
+  CONSTRAINT fk_nft_tag FOREIGN KEY (function_tag_id) REFERENCES function_tag(function_tag_id)
+);
+
+-- 10. 제품-유효성분 매핑 (N:M)
+CREATE TABLE product_nutrient (
+  product_id INT NOT NULL,
+  nutrient_id INT NOT NULL,
+  PRIMARY KEY (product_id, nutrient_id),
+  CONSTRAINT fk_pn_product FOREIGN KEY (product_id) REFERENCES product(product_id),
+  CONSTRAINT fk_pn_nutrient FOREIGN KEY (nutrient_id) REFERENCES nutrient(nutrient_id)
+);
+
+-- 11. 병용 및 중복 금기 (유효성분 ↔ 유효성분)
+CREATE TABLE nutrient_caution (
+  nutrient_id INT NOT NULL,
+  nutrient_id2 INT NOT NULL,
+  PRIMARY KEY (nutrient_id, nutrient_id2),
+  CONSTRAINT fk_nc_nutrient FOREIGN KEY (nutrient_id) REFERENCES nutrient(nutrient_id),
+  CONSTRAINT fk_nc_nutrient2 FOREIGN KEY (nutrient_id2) REFERENCES nutrient(nutrient_id)
+);
+
+-- 12. 유효성분-상태 매핑 (N:M, 이 상태면 주의할 성분)
+CREATE TABLE nutrient_state (
+  nutrient_id INT NOT NULL,
+  state_id INT NOT NULL,
+  PRIMARY KEY (nutrient_id, state_id),
+  CONSTRAINT fk_ns_nutrient FOREIGN KEY (nutrient_id) REFERENCES nutrient(nutrient_id),
+  CONSTRAINT fk_ns_state FOREIGN KEY (state_id) REFERENCES state(state_id)
+);
+
+-- 13. 찜 목록 (POST /products/{productId}/wishlist)
+CREATE TABLE wishlist (
+  member_id INT NOT NULL,
+  product_id INT NOT NULL,
+  PRIMARY KEY (member_id, product_id),
+  CONSTRAINT fk_wish_member FOREIGN KEY (member_id) REFERENCES member(member_id) ON DELETE CASCADE,
+  CONSTRAINT fk_wish_product FOREIGN KEY (product_id) REFERENCES product(product_id)
+);
+
+-- 14. 리뷰 (POST /products/{productId}/reviews, 별점 평균 계산)
+CREATE TABLE review (
+  review_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  member_id INT NOT NULL,
+  rating INT NOT NULL,
+  content VARCHAR(1000) NULL,
+  reg_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT uq_review UNIQUE (member_id, product_id),
+  CONSTRAINT ck_review_rating CHECK (rating BETWEEN 1 AND 5),
+  CONSTRAINT fk_review_product FOREIGN KEY (product_id) REFERENCES product(product_id),
+  CONSTRAINT fk_review_member FOREIGN KEY (member_id) REFERENCES member(member_id) ON DELETE CASCADE
+);

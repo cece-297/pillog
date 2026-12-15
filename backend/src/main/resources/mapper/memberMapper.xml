@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.pillog.backend.model.dao.MemberDao">
+
+	<select id="findByProviderAndProviderId" resultType="com.pillog.backend.model.dto.MemberDto">
+			SELECT member_id, provider_id, provider, nickname, email, reg_date, profile_image, birth, height, weight, gender
+			FROM member
+			WHERE provider = #{provider}
+			AND provider_id = #{providerId}
+	</select>
+	
+	<select id="findById" resultType="com.pillog.backend.model.dto.MemberDto">
+			SELECT member_id, provider_id, provider, nickname, email, reg_date,
+		       profile_image, birth, height, weight, gender
+		     FROM member
+		     WHERE member_id = #{memberId}
+	</select>
+	
+	<insert id="insertMember" parameterType="com.pillog.backend.model.dto.MemberDto"
+				useGeneratedKeys="true" keyProperty="memberId" keyColumn="member_id">
+			INSERT INTO member (provider_id, provider, nickname, email, profile_image)
+			VALUES (#{providerId}, #{provider}, #{nickname}, #{email}, #{profileImage})
+	</insert>
+	
+</mapper>

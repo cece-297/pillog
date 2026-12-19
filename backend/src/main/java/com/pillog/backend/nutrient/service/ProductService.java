@@ -5,8 +5,10 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.pillog.backend.nutrient.exception.TooManyExcludes;
 import com.pillog.backend.nutrient.mapper.ProductMapper;
 import com.pillog.backend.nutrient.model.Product;
+import com.pillog.backend.nutrient.model.ProductCard;
 import com.pillog.backend.nutrient.model.SearchDto;
 
 @Service
@@ -18,17 +20,31 @@ public class ProductService {
 	}
 	
 	
-	public List<Product> getList(SearchDto searchDto) {
-		
+	public List<ProductCard> searchProduct(SearchDto searchDto) {
 		//정규화
 		searchDto.setKeyword(nomalizeKeyword(searchDto.getKeyword()));
 		searchDto.setExcludes(nomalizeExcludes(searchDto.getExcludes()));
 		searchDto.setFunctionTags(nomalizeCheckList(searchDto.getFunctionTags()));
 		searchDto.setShapes(nomalizeCheckList(searchDto.getShapes()));
 		
+		//검증
+		if( searchDto.getExcludes() != null && searchDto.getExcludes().size() > 10) {
+			throw new TooManyExcludes("제외 검색어는 최대 10개까지 가능합니다");
+		}
 		
+		//Like이스케이프
+		if(searchDto.getKeyword() != null) {
+			searchDto.setKeyword(escapeLike(searchDto.getKeyword()));
+		}
 		
-		return mapper.selectList(searchDto);
+		if(searchDto.getExcludes() != null) {
+		    List<String> excludes =	searchDto.getExcludes();
+			for(int i=0; i<excludes.size(); i++) {
+				excludes.set(i, escapeLike(excludes.get(i)));
+			}
+		}
+		
+		return mapper.selectProductList(searchDto);
 	}
 	
 	
@@ -47,9 +63,10 @@ public class ProductService {
 		
 		List<String> nlist = new ArrayList<>();
 		for(String exclude : excludes) {
+			if(exclude == null) continue; //null제거
 			exclude = exclude.replaceAll("\\s+", "");
 			
-			if(exclude == null || "".equals(exclude)) continue; //null, 빈제외어 제거
+			if("".equals(exclude)) continue; //빈제외어 제거
 			if(nlist.contains(exclude)) continue; //중복제외어 제거
 			
 			nlist.add(exclude);
@@ -74,6 +91,14 @@ public class ProductService {
 		if(nlist.size() == 0) return null;
 		
 		return nlist;
+	}
+	
+	private String escapeLike(String s) {
+		//키워드 중 sql 와일드카드 등 있으면 일반 문자로 이스케이프
+		// \ -> \\ 
+		// % -> \% 
+		// _ -> \_
+		return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 	}
 
 }

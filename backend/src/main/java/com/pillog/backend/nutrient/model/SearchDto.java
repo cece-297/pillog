@@ -8,6 +8,8 @@ public class SearchDto {
 	private List<Integer> functionTags;
 	private List<Integer> shapes;
 	private Integer minPrice, maxPrice; //null 허용해야하므로 Integer씀
+	private String sort;
+	
 	public String getKeyword() {
 		return keyword;
 	}
@@ -44,8 +46,11 @@ public class SearchDto {
 	public void setMaxPrice(Integer maxPrice) {
 		this.maxPrice = maxPrice;
 	}
+	public String getSort() {
+		return sort;
+	}
+	public void setSort(String sort) {
+		this.sort = sort;
+	}
 	
-	
-	
-
 }

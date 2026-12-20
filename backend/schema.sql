@@ -145,3 +145,10 @@ CREATE TABLE review (
   CONSTRAINT fk_review_product FOREIGN KEY (product_id) REFERENCES product(product_id),
   CONSTRAINT fk_review_member FOREIGN KEY (member_id) REFERENCES member(member_id) ON DELETE CASCADE
 );
+
+-- 15. 주의 (병용·중복·건강상태 주의명과 주의내용)
+CREATE TABLE caution (
+  caution_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  caution_name VARCHAR(100) NOT NULL UNIQUE,
+  caution_content VARCHAR(500) NOT NULL
+);

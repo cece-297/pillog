@@ -11,6 +11,8 @@ import com.pillog.backend.nutrient.model.Product;
 import com.pillog.backend.nutrient.model.ProductCard;
 import com.pillog.backend.nutrient.model.SearchDto;
 
+import io.jsonwebtoken.lang.Arrays;
+
 @Service
 public class ProductService {
 	private final ProductMapper mapper;
@@ -44,6 +46,12 @@ public class ProductService {
 			}
 		}
 		
+		ArrayList<ProductCard> productList = mapper.selectProductList(searchDto);
+		
+		//기능성 태그 리스트 전환
+		for(ProductCard product : productList) {
+			product.setFunctionTags(product.getFunctionTagsString().split(","));
+		}
 		return mapper.selectProductList(searchDto);
 	}
 	

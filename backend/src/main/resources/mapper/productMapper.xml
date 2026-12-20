@@ -14,28 +14,25 @@
 					where r.product_id = p.product_id), 0) as rating,
     	(select count(*)
 			from review r
-			where r.product_id = p.product_id) as review_cnt,
+			where r.product_id = p.product_id) AS review_cnt,
 		(select group_concat(n.nutrient_name ORDER BY n.nutrient_id SEPARATOR ' · ')
 			from product_nutrient pn
 			join nutrient n on pn.nutrient_id = n.nutrient_id 
-			where pn.product_id = p.product_id) as nutrients,
-		(select group_concat(DISTINCT f.function_tag ORDER BY f.function_tag_id SEPARATOR '.')
+			where pn.product_id = p.product_id) AS nutrients,
+		(select group_concat(DISTINCT f.function_tag_name ORDER BY f.function_tag_id SEPARATOR '.')
 			from product_nutrient pn
 			left join nutrient_function_tag nf on pn.nutrient_id = nf.nutrient_id
-			left join function_tag f on nf.funtion_tag_id = f.function_tag_id
-			where pn.product_id = p.product_id) as funtion_tags_string
-		
+			left join function_tag f on nf.function_tag_id = f.function_tag_id
+			where pn.product_id = p.product_id) AS function_tags_string
 	from product p
 	left join brand b on p.brand_id = b.brand_id
-
 		<where>
 		 <!-- 키워드가 브랜드, 제품명, 유효성분명 중에 포함 -->
 			<if test="keyword != null">
 			AND (
 				replace(b.brand_name, ' ', '') LIKE concat('%', #{keyword}, '%')
 				OR replace(p.product_name, ' ', '') LIKE concat('%', #{keyword}, '%')
-				OR replace(p.product_name, ' ', '') LIKE concat('%', #{keyword}, '%')
-				OR EXISTS (
+				OR EXISTS (<!-- 제품의 유효성분 중 키워드를 포함하는게 한 행이라도 존재 -->
 					select 1
 					from product_nutrient pn
 					left join nutrient n on n.nutrient_id = pn.nutrient_id
@@ -46,23 +43,23 @@
 			<!-- 제외어가 브랜드, 제품명, 유효성분명에 모두 제외 -->
 			<if test="excludes != null">
 				<foreach collection="excludes" item="exclude">
-				AND replace(b.brand_name, ' ', '') NOT LIKE concat('%', #{keyword}, '%')
-				AND replace(p.product_name, ' ', '') NOT LIKE concat('%', #{keyword}, '%')
-				AND NOT EXISTS (
+				AND replace(b.brand_name, ' ', '') NOT LIKE concat('%', #{exclude}, '%')
+				AND replace(p.product_name, ' ', '') NOT LIKE concat('%', #{exclude}, '%')
+				AND NOT EXISTS ( 
 					select 1
 					from product_nutrient pn
 					join nutrient n on n.nutrient_id = pn.nutrient_id
-					where pn.product_id = p.product_id AND replace(n.nutrient_id, ' ', '') like concat('%', #{exclude}, '%')
+					where pn.product_id = p.product_id AND replace(n.nutrient_name, ' ', '') like concat('%', #{exclude}, '%')
 					)
 				</foreach>
 			</if>
 			
 			<!-- 제품의 기능성 태그가 선택한 태그 중에 존재 -->
 			<if test="functionTags != null">
-			AND EXIST (
+			AND EXISTS (
 				select 1
 				from product_nutrient pn
-				left join nutrient_function_tag nf on pn.nutrinet_id = nf.nutrient_id
+				left join nutrient_function_tag nf on pn.nutrient_id = nf.nutrient_id
 				where pn.product_id = p.product_id 
 					AND nf.function_tag_id IN 
 					<foreach collection="functionTags" item="id" open="(" close=")" separator=",">#{id}</foreach>
@@ -74,10 +71,24 @@
 				AND p.shape_id in <foreach collection="shapes" item="id" open="(" close=")" separator=",">#{id}</foreach>
 			</if>
 			
-			<if test="minPrice != null"> p.price >= #{minPrice}</if>
-			<if test="minPrice != null"> p.price <= #{maxPrice}</if>
+			<if test="minPrice != null"> AND p.price &gt;= #{minPrice}</if><!-- XML에선 부등호 괄호 대신 엔티티 사용 -->
+			<if test="maxPrice != null"> AND p.price &lt;= #{maxPrice}</if>
 		</where>
-	
+		ORDER BY 
+		<choose>
+			<when test="sort == 'reviewCnt'">
+				review_cnt DESC, p.product_id
+			</when>
+			<when test="sort == 'rating'">
+				rating DESC, p.product_id
+			</when>
+			<when test="sort == 'price'"> <!-- IS NULL: null이면 1, 아니면 0 (가격 null인 제품 뒤로 밀어내기 위해 사용) -->
+				p.price IS NULL, p.price, p.product_id
+			</when>
+			<otherwise>
+				review_cnt DESC, p.product_id
+			</otherwise>
+		</choose>
 	
 	</select>
 

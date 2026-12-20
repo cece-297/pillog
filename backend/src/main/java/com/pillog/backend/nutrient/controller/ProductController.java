@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.pillog.backend.nutrient.model.Product;
+import com.pillog.backend.nutrient.model.ProductCard;
 import com.pillog.backend.nutrient.model.SearchDto;
 import com.pillog.backend.nutrient.service.ProductService;
 
@@ -21,8 +22,8 @@ public class ProductController {
 	}
 	
 	@GetMapping
-	public List<Product> searchProduct(@ModelAttribute SearchDto searchDto) {
-		return service.searchProduct(searchDto);
+	public List<ProductCard> searchProduct(@ModelAttribute SearchDto searchDto) {
+		return service.searchProduct(searchDto, 1);
 	}
 	
 

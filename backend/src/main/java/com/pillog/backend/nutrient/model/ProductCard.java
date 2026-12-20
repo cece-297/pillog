@@ -1,5 +1,6 @@
 package com.pillog.backend.nutrient.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -11,6 +12,7 @@ public class ProductCard {
 	private String image, brandName, productName, nutrients;
 	@JsonIgnore private String functionTagsString; //기능성태그 ,로 나열
 	private String[] functionTags;
+	private ArrayList<ProductCaution> cautions;
 	
 	
 	
@@ -74,6 +76,13 @@ public class ProductCard {
 	}
 	public void setFunctionTags(String[] functionTags) {
 		this.functionTags = functionTags;
+	}
+	
+	public ArrayList<ProductCaution> getCautions() {
+		return cautions;
+	}
+	public void setCautions(ArrayList<ProductCaution> cautions) {
+		this.cautions = cautions;
 	}
 
 }

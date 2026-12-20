@@ -1,6 +1,7 @@
 package com.pillog.backend.nutrient.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -9,9 +10,8 @@ import com.pillog.backend.nutrient.exception.TooManyExcludes;
 import com.pillog.backend.nutrient.mapper.ProductMapper;
 import com.pillog.backend.nutrient.model.Product;
 import com.pillog.backend.nutrient.model.ProductCard;
+import com.pillog.backend.nutrient.model.ProductCaution;
 import com.pillog.backend.nutrient.model.SearchDto;
-
-import io.jsonwebtoken.lang.Arrays;
 
 @Service
 public class ProductService {
@@ -22,7 +22,7 @@ public class ProductService {
 	}
 	
 	
-	public List<ProductCard> searchProduct(SearchDto searchDto) {
+	public List<ProductCard> searchProduct(SearchDto searchDto, Integer memberId) { //@AuthenticationPrincipal
 		//정규화
 		searchDto.setKeyword(nomalizeKeyword(searchDto.getKeyword()));
 		searchDto.setExcludes(nomalizeExcludes(searchDto.getExcludes()));
@@ -47,12 +47,40 @@ public class ProductService {
 		}
 		
 		ArrayList<ProductCard> productList = mapper.selectProductList(searchDto);
-		
-		//기능성 태그 리스트 전환
+				
+		//기능성 태그 스트링->리스트로 쪼개어 세팅
 		for(ProductCard product : productList) {
-			product.setFunctionTags(product.getFunctionTagsString().split(","));
+			if(product.getFunctionTagsString() != null) product.setFunctionTags(product.getFunctionTagsString().split(","));
 		}
-		return mapper.selectProductList(searchDto);
+		
+		if(memberId != null && productList.size() != 0) {
+			ArrayList<Integer> productListIds = new ArrayList<>();
+			for(ProductCard product : productList) {
+				productListIds.add(product.getProductId());
+			}
+			
+			//ProductCaution 객체리스트 생성 
+			ArrayList<ProductCaution> cautionList = mapper.selectCautionList(memberId, productListIds);
+			
+			
+			if(cautionList.size() != 0) {
+				HashMap<Integer, ArrayList<ProductCaution>> cautionMap = new HashMap<>();
+				
+				//제품id:[주의객체1, 주의객체2] 해쉬맵 생성
+				for(ProductCaution caution : cautionList) {
+					int productId = caution.getProductId();
+					if(! cautionMap.containsKey(productId)) cautionMap.put(productId, new ArrayList<ProductCaution>());
+					cautionMap.get(productId).add(caution);
+				}
+				
+				//목록 각 제품에 주의리스트 세팅
+				for(ProductCard product : productList) {
+					product.setCautions(cautionMap.get(product.getProductId())); //주의 없으면 null 세팅
+				}
+			}
+		}
+			
+		return productList;
 	}
 	
 	
@@ -108,5 +136,6 @@ public class ProductService {
 		// _ -> \_
 		return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 	}
+	
 
 }

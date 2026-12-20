@@ -105,25 +105,7 @@ CREATE TABLE product_nutrient (
   CONSTRAINT fk_pn_nutrient FOREIGN KEY (nutrient_id) REFERENCES nutrient(nutrient_id)
 );
 
--- 11. 병용 및 중복 금기 (유효성분 ↔ 유효성분)
-CREATE TABLE nutrient_caution (
-  nutrient_id INT NOT NULL,
-  nutrient_id2 INT NOT NULL,
-  PRIMARY KEY (nutrient_id, nutrient_id2),
-  CONSTRAINT fk_nc_nutrient FOREIGN KEY (nutrient_id) REFERENCES nutrient(nutrient_id),
-  CONSTRAINT fk_nc_nutrient2 FOREIGN KEY (nutrient_id2) REFERENCES nutrient(nutrient_id)
-);
-
--- 12. 유효성분-상태 매핑 (N:M, 이 상태면 주의할 성분)
-CREATE TABLE nutrient_state (
-  nutrient_id INT NOT NULL,
-  state_id INT NOT NULL,
-  PRIMARY KEY (nutrient_id, state_id),
-  CONSTRAINT fk_ns_nutrient FOREIGN KEY (nutrient_id) REFERENCES nutrient(nutrient_id),
-  CONSTRAINT fk_ns_state FOREIGN KEY (state_id) REFERENCES state(state_id)
-);
-
--- 13. 찜 목록 (POST /products/{productId}/wishlist)
+-- 11. 찜 목록 (POST /products/{productId}/wishlist)
 CREATE TABLE wishlist (
   member_id INT NOT NULL,
   product_id INT NOT NULL,
@@ -132,7 +114,7 @@ CREATE TABLE wishlist (
   CONSTRAINT fk_wish_product FOREIGN KEY (product_id) REFERENCES product(product_id)
 );
 
--- 14. 리뷰 (POST /products/{productId}/reviews, 별점 평균 계산)
+-- 12. 리뷰 (POST /products/{productId}/reviews, 별점 평균 계산)
 CREATE TABLE review (
   review_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   product_id INT NOT NULL,
@@ -146,9 +128,23 @@ CREATE TABLE review (
   CONSTRAINT fk_review_member FOREIGN KEY (member_id) REFERENCES member(member_id) ON DELETE CASCADE
 );
 
--- 15. 주의 (병용·중복·건강상태 주의명과 주의내용)
+-- 13. 주의 (병용·중복·건강상태 주의명과 주의내용)
+--     caution_type: 1 = 건강상태(빨강), 2 = 병용(주황), 3 = 중복(파랑)  ※ 숫자가 작을수록 우선순위 높음
 CREATE TABLE caution (
   caution_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  caution_type INT NOT NULL,
   caution_name VARCHAR(100) NOT NULL UNIQUE,
-  caution_content VARCHAR(500) NOT NULL
+  caution_content VARCHAR(500) NOT NULL,
+  state_id INT NULL,
+  CONSTRAINT ck_caution_type CHECK (caution_type IN (1, 2, 3)),
+  CONSTRAINT fk_caution_state FOREIGN KEY (state_id) REFERENCES state(state_id)
+);
+
+-- 14. 주의-유효성분 매핑 (N:M, 주의 하나에 해당하는 유효성분들)
+CREATE TABLE caution_nutrient (
+  caution_id INT NOT NULL,
+  nutrient_id INT NOT NULL,
+  PRIMARY KEY (caution_id, nutrient_id),
+  CONSTRAINT fk_cn_caution FOREIGN KEY (caution_id) REFERENCES caution(caution_id) ON DELETE CASCADE,
+  CONSTRAINT fk_cn_nutrient FOREIGN KEY (nutrient_id) REFERENCES nutrient(nutrient_id)
 );

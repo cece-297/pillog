@@ -19,7 +19,7 @@
 			from product_nutrient pn
 			join nutrient n on pn.nutrient_id = n.nutrient_id 
 			where pn.product_id = p.product_id) AS nutrients,
-		(select group_concat(DISTINCT f.function_tag_name ORDER BY f.function_tag_id SEPARATOR '.')
+		(select group_concat(DISTINCT f.function_tag_name ORDER BY f.function_tag_id SEPARATOR ',')
 			from product_nutrient pn
 			left join nutrient_function_tag nf on pn.nutrient_id = nf.nutrient_id
 			left join function_tag f on nf.function_tag_id = f.function_tag_id
@@ -89,7 +89,49 @@
 				review_cnt DESC, p.product_id
 			</otherwise>
 		</choose>
+	</select>
 	
+	
+	<select id="selectCautionList" resultType="ProductCaution">
+		<!-- 유저state가 먹으면 안되는 성분 있는 제품id where id in (목록제품id) -->
+		SELECT 
+			pn.product_id,
+			c.caution_id,
+			c.caution_type,
+			c.caution_name,
+			c.caution_content
+		FROM member_state ms
+		LEFT JOIN caution c on ms.state_id = c.state_id
+		LEFT JOIN caution_nutrient cn on c.caution_id = cn.caution_id
+		LEFT JOIN product_nutrient pn on cn.nutrient_id = pn.nutrient_id
+		WHERE 
+			ms.member_id = #{memberId}  
+			AND pn.product_id in <foreach collection="productListIds" item = "id" open="(" close=")" separator=",">#{id}</foreach>
+		
+		UNION <!-- 중복 합치면서 결과 합침 -->
+		
+		<!-- 병용 / 중복 -->
+		SELECT 
+			pn.product_id,
+			c.caution_id,
+			c.caution_type,
+			c.caution_name,
+			c.caution_content
+		from takingList t
+		JOIN product_nutrient tpn on t.product_id = tpn.product_id
+		JOIN caution_nutrient tcn on tpn.nutrient_id = tcn.nutrient_id
+		Join caution c on tcn.caution_id = c.caution_id
+		JOIN caution_nutrient cn on c.caution_id = cn.caution_id
+		JOIN product_nutrient pn on cn.nutrient_id = pn.nutrient_id
+		WHERE 
+			t.member_id = #{memberId}
+			AND t.is_taking = true
+			AND c.caution_type in (2,3)
+			AND (c.caution_type = 3 or tcn.nutrient_id !=cn.nutrient_id)	
+			AND pn.product_id in <foreach collection="productListIds" item = "id" open="(" close=")" separator=",">#{id}</foreach>
+			
+	
+		ORDER BY product_id, caution_type, caution_id <!-- 각 제품마다 주의타입 1>2>3 정렬됨 -->
 	</select>
 
 </mapper>

@@ -1,7 +1,7 @@
 package com.pillog.backend.nutrient.model;
 
 public class Product {
-	private Integer productId, frequency, viewCnt, price, reviewCnt;
+	private Integer productId, frequency, price, reviewCnt;
 	private Double rating;
 	private String productName, brand, shape, portion, instruction, caution, ingredient, image, nutrients;
 	
@@ -9,14 +9,13 @@ public class Product {
 	}
 	
 	
-	public Product(int productId, String brand, String shape, Integer frequency, Integer viewCnt, Integer price, String productName,
+	public Product(int productId, String brand, String shape, Integer frequency, Integer price, String productName,
 			String portion, String instruction, String caution, String ingredient, String image) {
 		super();
 		this.productId = productId;
 		this.brand = brand;
 		this.shape = shape;
 		this.frequency = frequency;
-		this.viewCnt = viewCnt;
 		this.price = price;
 		this.productName = productName;
 		this.portion = portion;
@@ -44,16 +43,6 @@ public class Product {
 
 	public void setFrequency(Integer frequency) {
 		this.frequency = frequency;
-	}
-
-
-	public Integer getViewCnt() {
-		return viewCnt;
-	}
-
-
-	public void setViewCnt(Integer viewCnt) {
-		this.viewCnt = viewCnt;
 	}
 
 

@@ -16,7 +16,7 @@
 		VALUES (#{sessionId}, #{sender}, #{content}, #{metadata})
 	</insert>
 	
-	<select id="findRecentMessage" resultType="com.pillig.backend.model.dto.ChatDto$MessageRow">
+	<select id="findRecentMessage" resultType="com.pillog.backend.model.dto.ChatDto$MessageRow">
 		SELECT sender, content
 		FROM chat_message
 		WHERE session_id = #{sessionId}

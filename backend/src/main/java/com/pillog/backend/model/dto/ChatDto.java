@@ -22,6 +22,7 @@ public class ChatDto {
 	
 	@Getter
 	@Setter
+	@Builder
 	@NoArgsConstructor
 	@AllArgsConstructor
 	public static class Response {

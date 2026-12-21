@@ -17,7 +17,7 @@ public class SafetyWarningDto {
 		private String message;
 	}
 	
-	@Getter 
+	@Getter
 	@Setter
 	public static class DuplicateRow {
 		private String nutrientName;
@@ -38,5 +38,5 @@ public class SafetyWarningDto {
 		private String myNutrient;
 		private String candidateNutrient;
 	}
-	
+
 }

@@ -24,32 +24,21 @@ public class NutrientExceptionHandler {
 		return ResponseEntity.badRequest().body(new ErrorResponse("TOO_MANY_EXCLUDES", e.getMessage()));
 	}
 	
-	//없는 제품 id 조회
+	//없는 제품id 조회
 	@ExceptionHandler(ProductNotFound.class)
 	public ResponseEntity<ErrorResponse> handleProductNotFound(ProductNotFound e) {
 		log.warn("{}", e.getMessage());
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("PRODUCT_NOT_FOUND", e.getMessage()));
 	}
 	
+	//없는 리뷰id 조회
 	@ExceptionHandler(ReviewNotFound.class)
 	public ResponseEntity<ErrorResponse> handleReviewNotFound(ReviewNotFound e) {
 		log.warn("{}", e.getMessage());
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("REVIEW_NOT_FOUND", e.getMessage()));
 	}
 	
-	//별점, 내용 검증 실패
-	@ExceptionHandler(InvalidReview.class)
-	public ResponseEntity<ErrorResponse> handleInvalidReview(InvalidReview e) {
-		log.warn("{}", e.getMessage());
-		return ResponseEntity.badRequest().body(new ErrorResponse("INVALID_REVIEW", e.getMessage()));
-	}
 	
-	//같은 제품에 리뷰 중복 등록
-	@ExceptionHandler(ReviewAlreadyExists.class)
-	public ResponseEntity<ErrorResponse> handleReviewAlreadyExists(ReviewAlreadyExists e) {
-		log.warn("{}", e.getMessage());
-		return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("REVIEW_ALREADY_EXISTS", e.getMessage()));
-	}
 	
 	//요청 패러미터 바인딩 실패
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)

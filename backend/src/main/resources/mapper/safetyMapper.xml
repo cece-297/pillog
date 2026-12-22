@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.pillog.backend.model.member.dao.SafetyDao">
+<mapper namespace="com.pillog.backend.member.model.dao.SafetyDao">
 
 	<select id="findDuplicateNutrients" resultType="com.pillog.backend.model.member.dto.SafetyWarningDto$DuplicateRow">
 		SELECT DISTINCT
@@ -21,7 +21,7 @@
 		WHERE cand_pn.product_id = #{candidateProductId}
 	</select>
 	
-	<select id="findStateWarnings" resultType="com.pillog.backend.model.member.dto.SafetyWarningDto$StateRow">
+	<select id="findStateWarnings" resultType="com.pillog.backend.member.model.dto.SafetyWarningDto$StateRow">
 		SELECT DISTINCT
 			s.state_name AS stateName,
 			n.nutrient_name AS nutrientName,
@@ -35,7 +35,7 @@
 		WHERE ms.member_id = #{memberId}
 	</select>
 	
-	<select id="findInteractionWarnings" resultType="com.pillog.backend.model.member.dto.SafetyWarningDto$InteractionRow">
+	<select id="findInteractionWarnings" resultType="com.pillog.backend.member.model.dto.SafetyWarningDto$InteractionRow">
 		SELECT DISTINCT
 			n1.nutrient_name AS myNutrient,
 			n2.nutrient_name AS candidateNutrient

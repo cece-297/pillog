@@ -21,7 +21,7 @@ public class AuthDto {
 	@Setter
 	@NoArgsConstructor
 	public static class RefreshTokenRequest {
-		@NotBlank(message = "refrestToken은 필수입니다.")
+		@NotBlank(message = "refreshToken은 필수입니다.")
 		private String refreshToken;
 	}
 	

@@ -3,7 +3,7 @@
   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.pillog.backend.model.dao.TakingListDao">
+<mapper namespace="com.pillog.backend.model.member.dao.TakingListDao">
 
 	<select id="countProductById" resultType="int">
 		SELECT COUNT(*)
@@ -23,14 +23,14 @@
 		VALUES (#{memberId}, #{productId}, #{isTaking})
 	</insert>
 	
-	<select id="findTakingItem" resultType="com.pillog.backend.model.dto.TakingListDto$ItemResponse">
+	<select id="findTakingItem" resultType="com.pillog.backend.model.member.dto.TakingListDto$ItemResponse">
 		SELECT product_id, is_taking, start_at
 		FROM takingList
 		WHERE member_id = #{memberId}
 		AND product_id = #{productId}
 	</select>
 	
-	<select id="findTakingList" resultType="com.pillog.backend.model.dto.TakingListDto$ListItemResponse">
+	<select id="findTakingList" resultType="com.pillog.backend.model.member.dto.TakingListDto$ListItemResponse">
 		SELECT t.product_id, p.product_name, b.brand_name, p.image, t.is_taking, t.start_at
 		FROM takingList t
 		JOIN product p ON t.product_id = p.product_id
@@ -51,7 +51,7 @@
 	</update>
 	
 	<delete id="deleteTakingItem">
-		DELETE FROM takinglist 
+		DELETE FROM takingList 
 		WHERE member_id = #{memberId}
 		AND product_id = #{productId}
 	</delete>

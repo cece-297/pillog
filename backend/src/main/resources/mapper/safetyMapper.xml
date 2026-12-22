@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.pillog.backend.model.dao.SafetyDao">
+<mapper namespace="com.pillog.backend.model.member.dao.SafetyDao">
 
-	<select id="findDuplicateNutrients" resultType="com.pillog.backend.model.dto.SafetyWarningDto$DuplicateRow">
+	<select id="findDuplicateNutrients" resultType="com.pillog.backend.model.member.dto.SafetyWarningDto$DuplicateRow">
 		SELECT DISTINCT
 			n.nutrient_name AS nutrientName,
 			p.product_name AS takingProductName
@@ -21,7 +21,7 @@
 		WHERE cand_pn.product_id = #{candidateProductId}
 	</select>
 	
-	<select id="findStateWarnings" resultType="com.pillog.backend.model.dto.SafetyWarningDto$StateRow">
+	<select id="findStateWarnings" resultType="com.pillog.backend.model.member.dto.SafetyWarningDto$StateRow">
 		SELECT DISTINCT
 			s.state_name AS stateName,
 			n.nutrient_name AS nutrientName,
@@ -31,14 +31,15 @@
 		JOIN nutrient_state ns ON ns.state_id = ms.state_id
 		AND ns.nutrient_id = cand_pn.nutrient_id
 		JOIN state s ON s.state_id = ms.state_id
+		JOIN nutrient n ON n.nutrient_id = cand_pn.nutrient_id
 		WHERE ms.member_id = #{memberId}
 	</select>
 	
-	<select id="findInteractionWarnings" resultType="com.pillog.backend.model.dto.SafetyWarningDto$InteractionRow">
+	<select id="findInteractionWarnings" resultType="com.pillog.backend.model.member.dto.SafetyWarningDto$InteractionRow">
 		SELECT DISTINCT
 			n1.nutrient_name AS myNutrient,
 			n2.nutrient_name AS candidateNutrient
-		FROM takinglist tl
+		FROM takingList tl
 		JOIN product_nutrient my_pn ON my_pn.product_id = tl.product_id
 		JOIN product_nutrient cand_pn ON cand_pn.product_id = #{candidateProductId}
 		JOIN nutrient_caution nc

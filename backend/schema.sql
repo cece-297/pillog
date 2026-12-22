@@ -43,7 +43,7 @@ CREATE TABLE shape (
   shape_name VARCHAR(100) NOT NULL UNIQUE
 );
 
--- 5. 제품 (takinglist의 외래키 때문에 필요)
+-- 5. 제품 (takingList의 외래키 때문에 필요)
 CREATE TABLE product (
   product_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   product_name VARCHAR(255) NOT NULL,
@@ -51,10 +51,10 @@ CREATE TABLE product (
   shape_id INT NOT NULL,
   portion VARCHAR(100) NOT NULL,
   frequency INT NOT NULL,
+  days INT NOT NULL,
   instruction VARCHAR(255) NULL,
-  caution TEXT NULL,
+  precaution TEXT NULL,
   ingredient TEXT NULL,
-  view_cnt INT NOT NULL DEFAULT 0,
   price INT NULL,
   image VARCHAR(500) NULL,
   CONSTRAINT fk_product_brand FOREIGN KEY (brand_id) REFERENCES brand(brand_id),
@@ -62,7 +62,7 @@ CREATE TABLE product (
 );
 
 -- 6. 복용 목록 (PATCH / DELETE / is_taking = true 조회)
-CREATE TABLE takinglist (
+CREATE TABLE takingList (
   member_id INT NOT NULL,
   product_id INT NOT NULL,
   is_taking BOOLEAN NOT NULL DEFAULT TRUE,
@@ -78,7 +78,7 @@ CREATE TABLE nutrient (
   nutrient_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   nutrient_name VARCHAR(100) NOT NULL UNIQUE,
   functionality VARCHAR(1000) NOT NULL,
-  caution VARCHAR(1000) NULL
+  precaution VARCHAR(1000) NULL
 );
 
 -- 8. 기능성 태그 (탐색 화면 필터 칩: 면역, 뼈·관절 등)
@@ -106,7 +106,7 @@ CREATE TABLE product_nutrient (
 );
 
 -- 11. 찜 목록 (POST /products/{productId}/wishlist)
-CREATE TABLE wishlist (
+CREATE TABLE wishList (
   member_id INT NOT NULL,
   product_id INT NOT NULL,
   PRIMARY KEY (member_id, product_id),

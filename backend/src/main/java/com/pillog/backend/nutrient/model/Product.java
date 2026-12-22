@@ -3,10 +3,12 @@ package com.pillog.backend.nutrient.model;
 import java.util.ArrayList;
 
 public class Product {
-	private Integer productId, frequency, price, reviewCnt;
+	private Integer productId, frequency, days, price, reviewCnt;
 	private Double rating;
-	private String productName, brand, shape, portion, instruction, caution, ingredient, image, nutrients;
+	private String productName, brandName, shapeName, portion, instruction, precaution, ingredient, image;
 	private ArrayList<ProductCaution> cautions;
+	private ArrayList<Nutrient> nutrients;
+	
 	public Integer getProductId() {
 		return productId;
 	}
@@ -43,17 +45,17 @@ public class Product {
 	public void setProductName(String productName) {
 		this.productName = productName;
 	}
-	public String getBrand() {
-		return brand;
+	public String getBrandName() {
+		return brandName;
 	}
-	public void setBrand(String brand) {
-		this.brand = brand;
+	public void setBrandName(String brandName) {
+		this.brandName = brandName;
 	}
-	public String getShape() {
-		return shape;
+	public String getShapeName() {
+		return shapeName;
 	}
-	public void setShape(String shape) {
-		this.shape = shape;
+	public void setShapeName(String shapeName) {
+		this.shapeName = shapeName;
 	}
 	public String getPortion() {
 		return portion;
@@ -67,11 +69,11 @@ public class Product {
 	public void setInstruction(String instruction) {
 		this.instruction = instruction;
 	}
-	public String getCaution() {
-		return caution;
+	public String getPrecaution() {
+		return precaution;
 	}
-	public void setCaution(String caution) {
-		this.caution = caution;
+	public void setPrecaution(String precaution) {
+		this.precaution = precaution;
 	}
 	public String getIngredient() {
 		return ingredient;
@@ -82,25 +84,27 @@ public class Product {
 	public String getImage() {
 		return image;
 	}
+	
 	public void setImage(String image) {
 		this.image = image;
 	}
-	public String getNutrients() {
-		return nutrients;
-	}
-	public void setNutrients(String nutrients) {
-		this.nutrients = nutrients;
-	}
+	
 	public ArrayList<ProductCaution> getCautions() {
 		return cautions;
 	}
 	public void setCautions(ArrayList<ProductCaution> cautions) {
 		this.cautions = cautions;
 	}
-	
-
-	
-	
-	
-	
+	public ArrayList<Nutrient> getNutrients() {
+		return nutrients;
+	}
+	public void setNutrients(ArrayList<Nutrient> nutrients) {
+		this.nutrients = nutrients;
+	}
+	public Integer getDays() {
+		return days;
+	}
+	public void setDays(Integer days) {
+		this.days = days;
+	}
 }

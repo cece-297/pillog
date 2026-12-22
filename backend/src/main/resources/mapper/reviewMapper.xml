@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.pillog.backend.nutrient.mapper.ReviewMapper">
+	<select id="selectProductReviews" resultType="Review">
+		SELECT 
+			r.review_id,
+			r.product_id,
+			m.nickname,
+			r.rating,
+			r.content,
+			r.reg_date
+		FROM review r
+		JOIN member m on r.member_id = m.member_id
+		WHERE r.product_id = #{productId}
+		ORDER BY 
+			<choose>
+				<when test="sort == 'ratingAsc'">
+					r.rating, r.reg_date DESC, r.review_id
+				</when>
+				<when test="sort == 'ratingDesc'">
+					r.rating DESC, r.reg_date DESC, r.review_id
+				</when>
+				<otherwise>
+					r.reg_date DESC, r.review_id	
+				</otherwise>
+			</choose>
+	</select>
+	
+	<select id="selectProductReviewStatistic">
+		SELECT
+			count(*) as review_cnt,
+			count(CASE WHEN rating = 5 THEN 1 END) as cnt5,
+			count(CASE WHEN rating = 4 THEN 1 END) as cnt4,
+			count(CASE WHEN rating = 3 THEN 1 END) as cnt3,
+			count(CASE WHEN rating = 2 THEN 1 END) as cnt2,
+			count(CASE WHEN rating = 1 THEN 1 END) as cnt1,
+			IFNULL(round(avg(rating), 1), 0) as avg
+		FROM review
+		WHERE product_id = #{productId}
+	</select>
+	
+	<select id="selectById">
+		SELECT
+			r.review_id,
+			r.product_id,
+			m.nickname,
+			r.rating,
+			r.content,
+			r.reg_date
+		FROM review r
+		JOIN member m on r.member_id = m.member_id
+		WHERE r.review_id = #{reviewId}
+	</select>
+	
+	
+	<update id="update">
+		UPDATE review
+		SET content = #{review.content},
+			rating = #{review.rating}
+		WHERE review_id = #{reviewId} AND member_id = #{memberId}
+	</update>
+	
+	<insert id="insert" useGeneratedKeys = "true" keyProperty = "review.reviewId">
+		insert into review(product_id, member_id, rating, content)
+			value(#{review.productId}, #{memberId}, #{review.rating}, #{review.content})
+	</insert>
+	
+	<delete id="delete">
+		DELETE from review
+		WHERE review_id = #{reviewId} AND member_id = #{memberId}
+	</delete>
+	</mapper>

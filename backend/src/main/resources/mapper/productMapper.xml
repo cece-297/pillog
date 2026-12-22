@@ -108,7 +108,7 @@
 			ms.member_id = #{memberId}  
 			AND pn.product_id in <foreach collection="productListIds" item = "id" open="(" close=")" separator=",">#{id}</foreach>
 		
-		UNION <!-- 중복 합치면서 결과 합침 -->
+		UNION <!-- 중복 제거하면서 결과 합침 -->
 		
 		<!-- 병용 / 중복 -->
 		SELECT 
@@ -133,6 +133,43 @@
 	
 		ORDER BY product_id, caution_type, caution_id <!-- 각 제품마다 주의타입 1>2>3 정렬됨 -->
 	</select>
-
+	
+	
+	<select id="selectProductDetail" resultType="Product">
+		select 
+			p.product_id,
+			p.product_name,
+			b.brand_name,
+			s.shape_name,
+			p.portion,
+			p.frequency,
+			p.days,
+			p.instruction,
+			p.precaution,
+			p.ingredient,
+			p.price, 
+			p.image,
+			IFNULL((select round(avg(rating), 1)
+					from review
+					where product_id = #{productId}), 0) as rating,
+			(select count(*)
+				from review
+				where product_id = #{productId}) as review_cnt
+		from product p
+		join brand b on p.brand_id = b.brand_id
+		join shape s on p.shape_id = s.shape_id
+		where p.product_id = #{productId}
+	</select>
+	
+	<select id="selectNutrientList" resultType = "Nutrient">
+		select	
+			n.nutrient_id,
+			n.nutrient_name,
+			n.functionality,
+			n.precaution
+		FROM product_nutrient pn
+		JOIN nutrient n on pn.nutrient_id = n.nutrient_id
+		where pn.product_id = #{productId}
+	</select>
 </mapper>
 

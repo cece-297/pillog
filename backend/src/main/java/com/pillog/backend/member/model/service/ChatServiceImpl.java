@@ -114,6 +114,10 @@ public class ChatServiceImpl implements ChatService {
 			List<SafetyWarningDto.Warning> productWarnings = safetyService.checkProductSafety(memberId, product.getProductId());
 			boolean hasConditionConflict = productWarnings.stream().anyMatch(w -> "CONDITION".equals(w.getType()));
 			if (!hasConditionConflict) {
+				productWarnings.stream()
+					.filter(w -> "CONDITION".equals(w.getType()))
+					.forEach(allWarnings::add);
+			} else {
 				safeProducts.add(product);
 				allWarnings.addAll(productWarnings);
 			}

@@ -3,7 +3,7 @@
   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.pillog.backend.model.dao.ChatDao">
+<mapper namespace="com.pillog.backend.member.model.dao.ChatDao">
 
 	<insert id="insertSession" parameterType="com.pillog.backend.model.member.dto.ChatDto$SessionRow"
 			useGeneratedKeys="true" keyProperty="sessionId">
@@ -11,12 +11,12 @@
 		VALUES (#{memberId}, #{title})
 	</insert>
 	
-	<insert id="insertMessage" parameterType="com.pillog.backend.model.member.dto.ChatDto$MessageRow">
+	<insert id="insertMessage" parameterType="com.pillog.backend.member.model.member.dto.ChatDto$MessageRow">
 		INSERT INTO chat_message (session_id, sender, content, metadata)
 		VALUES (#{sessionId}, #{sender}, #{content}, #{metadata})
 	</insert>
 	
-	<select id="findRecentMessages" resultType="com.pillog.backend.model.member.dto.ChatDto$MessageRow">
+	<select id="findRecentMessages" resultType="com.pillog.backend.member.model.member.dto.ChatDto$MessageRow">
 		SELECT sender, content
 		FROM chat_message
 		WHERE session_id = #{sessionId}
@@ -24,7 +24,7 @@
 		LIMIT #{limit}
 	</select>
 	
-	<select id="searchCandidateProducts" resultType="com.pillog.backend.model.member.dto.ChatDto$RecommendProduct">
+	<select id="searchCandidateProducts" resultType="com.pillog.backend.member.model.member.dto.ChatDto$RecommendProduct">
 		SELECT
 			p.product_id AS productId,
 			p.product_name AS productName,

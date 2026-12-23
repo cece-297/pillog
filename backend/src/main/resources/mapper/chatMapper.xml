@@ -5,7 +5,7 @@
 
 <mapper namespace="com.pillog.backend.member.model.dao.ChatDao">
 
-	<insert id="insertSession" parameterType="com.pillog.backend.model.member.dto.ChatDto$SessionRow"
+	<insert id="insertSession" parameterType="com.pillog.backend.member.model.dto.ChatDto$SessionRow"
 			useGeneratedKeys="true" keyProperty="sessionId">
 		INSERT INTO chat_session (member_id, title)
 		VALUES (#{memberId}, #{title})
@@ -16,7 +16,7 @@
 		VALUES (#{sessionId}, #{sender}, #{content}, #{metadata})
 	</insert>
 	
-	<select id="findRecentMessages" resultType="com.pillog.backend.member.model.member.dto.ChatDto$MessageRow">
+	<select id="findRecentMessages" resultType="com.pillog.backend.member.model.dto.ChatDto$MessageRow">
 		SELECT sender, content
 		FROM chat_message
 		WHERE session_id = #{sessionId}
@@ -24,7 +24,7 @@
 		LIMIT #{limit}
 	</select>
 	
-	<select id="searchCandidateProducts" resultType="com.pillog.backend.member.model.member.dto.ChatDto$RecommendProduct">
+	<select id="searchCandidateProducts" resultType="com.pillog.backend.member.model.dto.ChatDto$RecommendProduct">
 		SELECT
 			p.product_id AS productId,
 			p.product_name AS productName,
@@ -54,6 +54,6 @@
 		</where>
 		GROUP BY p.product_id, p.product_name, b.brand_name, p.price
 		ORDER BY ratingAvg DESC, p.view_cnt DESC 
-		LIMIT 5
+		LIMIT 12
 	</select>
 </mapper>

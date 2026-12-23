@@ -117,7 +117,7 @@
 			c.caution_type,
 			c.caution_name,
 			c.caution_content
-		from takingList t
+		FROM takingList t
 		JOIN product_nutrient tpn on t.product_id = tpn.product_id
 		JOIN caution_nutrient tcn on tpn.nutrient_id = tcn.nutrient_id
 		Join caution c on tcn.caution_id = c.caution_id
@@ -125,6 +125,7 @@
 		JOIN product_nutrient pn on cn.nutrient_id = pn.nutrient_id
 		WHERE 
 			t.member_id = #{memberId}
+			AND t.product_id != pn.product_id
 			AND t.is_taking = true
 			AND c.caution_type in (2,3)
 			AND (c.caution_type = 3 or tcn.nutrient_id !=cn.nutrient_id)	
@@ -171,5 +172,87 @@
 		JOIN nutrient n on pn.nutrient_id = n.nutrient_id
 		where pn.product_id = #{productId}
 	</select>
+
+	<select id="selectTakingCount" resultType = "Report">
+		SELECT count(CASE WHEN is_taking = true THEN 1 END) as taking_cnt,
+		SELECT count(CASE WHEN is_taking = false THEN 1 END) as stoppend_cnt,
+		FROM takingList
+		WHERE memberId = #{memberId}
+	</select>
+	
+	<select id="selectTakingProduct" resultType = "Product">
+		SELECT 
+			p.product_id,
+			p.product_name,
+			p.price,
+			p.days
+		FROM takingList t
+		JOIN product p on t.product_id = p.product_id
+		WHERE 
+			m.member_id =  #{member_id}
+			AND t.is_taking = true
+	</select>
+	
+	<select id="selectMyProductList" resultType = "ProductCard">
+		SELECT 
+			p.product_id,
+			p.image,
+			p.product_name,
+			b.brand_name,
+			p.price,
+			p.days,
+			t.is_taking,
+			t.start_at,
+			ifnull((select round(avg(r.rating), 1)
+						from review r
+						where r.product_id = p.product_id), 0) as rating,
+	    	(select count(*)
+				from review r
+				where r.product_id = p.product_id) AS review_cnt,
+			(select group_concat(n.nutrient_name ORDER BY n.nutrient_id SEPARATOR ' · ')
+				from product_nutrient pn
+				join nutrient n on pn.nutrient_id = n.nutrient_id 
+				where pn.product_id = p.product_id) AS nutrients,
+			(select group_concat(DISTINCT f.function_tag_name ORDER BY f.function_tag_id SEPARATOR ',')
+				from product_nutrient pn
+				left join nutrient_function_tag nf on pn.nutrient_id = nf.nutrient_id
+				left join function_tag f on nf.function_tag_id = f.function_tag_id
+				where pn.product_id = p.product_id) AS function_tags_string
+	from takingList t
+	left join product p on t.product_id = p.product_id
+	left join brand b on p.brand_id = b.brand_id
+	WHERE t.member_id = #{memberId}
+	ORDER BY t.start_at DESC, p.product_id
+	</select>
+	
+	<!-- 복용 중인 제품의 기능성 태그별 제품 수 (한 제품에 같은 태그 성분이 여러개여도 1개로 셈) -->
+	<select id="selectFunctionTagCounts" resultType = "NameCnt">
+		SELECT
+			f.function_tag_name AS name,
+			count(DISTINCT t.product_id) AS cnt
+		FROM takingList t
+		JOIN product_nutrient pn on t.product_id = pn.product_id
+		JOIN nutrient_function_tag nf on pn.nutrient_id = nf.nutrient_id
+		JOIN function_tag f on nf.function_tag_id = f.function_tag_id
+		WHERE t.member_id = #{memberId}
+			AND t.is_taking = true
+		GROUP BY f.function_tag_id, f.function_tag_name
+		ORDER BY cnt DESC, f.function_tag_id
+	</select>
+	
+	<!-- 복용 중인 제품의 유효성분별 제품 수 -->
+	<select id="selectNutrientCounts" resultType = "NameCnt">
+		SELECT
+			n.nutrient_name AS name,
+			count(*) AS cnt
+		FROM takingList t
+		JOIN product_nutrient pn on t.product_id = pn.product_id
+		JOIN nutrient n on pn.nutrient_id = n.nutrient_id
+		WHERE t.member_id = #{memberId}
+			AND t.is_taking = true
+		GROUP BY n.nutrient_id, n.nutrient_name
+		ORDER BY cnt DESC, n.nutrient_id
+	</select>
+
 </mapper>
 

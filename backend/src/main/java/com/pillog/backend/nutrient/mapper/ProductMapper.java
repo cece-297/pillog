@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.pillog.backend.nutrient.model.NameCnt;
 import com.pillog.backend.nutrient.model.Nutrient;
 import com.pillog.backend.nutrient.model.Product;
 import com.pillog.backend.nutrient.model.ProductCard;
@@ -21,5 +22,9 @@ public interface ProductMapper {
 	
 	public ArrayList<Nutrient> selectNutrientList(@Param("productId") Integer productId);
 	
+	public ArrayList<ProductCard> selectMyProductList(@Param("memberId") Integer memberId);
 	
+	public ArrayList<NameCnt> selectFunctionTagCounts(@Param("memberId") Integer memberId);
+	
+	public ArrayList<NameCnt> selectNutrientCounts(@Param("memberId") Integer memberId);
 }

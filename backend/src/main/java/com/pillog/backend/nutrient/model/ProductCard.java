@@ -15,7 +15,8 @@ public class ProductCard {
 	@JsonIgnore private String functionTagsString; //기능성태그,로 나열
 	private String[] functionTags;
 	private ArrayList<ProductCaution> cautions;
-	@JsonFormat(pattern = "yyyy.MM.dd") private LocalDateTime startAt; //복용 시작일 (복용 리포트에서만 사용)
+	@JsonFormat(pattern = "yyyy.MM.dd") private LocalDateTime startAt; //복용 시작일 (복용 리포트, 마이페이지에서 사용)
+	@JsonFormat(pattern = "yyyy.MM.dd") private LocalDateTime endAt; //복용 중단일 (복용 중이면 null)
 	private Integer days; //n일분 (복용 리포트 비용 계산용)
 	private Boolean isTaking; //true: 복용 중, false: 복용 중단
 	
@@ -95,6 +96,13 @@ public class ProductCard {
 	}
 	public void setStartAt(LocalDateTime startAt) {
 		this.startAt = startAt;
+	}
+	
+	public LocalDateTime getEndAt() {
+		return endAt;
+	}
+	public void setEndAt(LocalDateTime endAt) {
+		this.endAt = endAt;
 	}
 	
 	public Integer getDays() {

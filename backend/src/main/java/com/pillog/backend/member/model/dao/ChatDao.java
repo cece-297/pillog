@@ -13,7 +13,7 @@ public interface ChatDao {
 	void insertMessage(ChatDto.MessageRow message);
 	List<ChatDto.MessageRow> findRecentMessages(@Param("sessionId") Long sessionId, @Param("limit") int limit);
 	
-	List<ChatDto.RecommendProduct> searchCandidateProducts(
+	List<Integer> findCandidateProductIds(
 			@Param("keyword") String keyword,
 			@Param("shapeName") String shapeName,
 			@Param("maxPrice") Integer maxPrice);

@@ -16,6 +16,9 @@ import org.springframework.web.client.RestClient;
 import com.pillog.backend.member.model.dao.ChatDao;
 import com.pillog.backend.member.model.dto.ChatDto;
 import com.pillog.backend.member.model.dto.SafetyWarningDto;
+import com.pillog.backend.nutrient.model.ProductCard;
+import com.pillog.backend.nutrient.model.SearchDto;
+import com.pillog.backend.nutrient.service.ProductService;
 
 import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.JsonNode;
@@ -25,8 +28,11 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class ChatServiceImpl implements ChatService {
 
+	private static final int MAX_CANDIDATES = 12;
+
 	private final ChatDao chatDao;
 	private final SafetyService safetyService;
+	private final ProductService productService;
 	private final ObjectMapper objectMapper = new ObjectMapper();
 
 	@Value("${gms.openai.base-url}")
@@ -101,18 +107,18 @@ public class ChatServiceImpl implements ChatService {
 		JsonNode maxPriceNode = analysis.path("maxPrice");
 		Integer maxPrice = maxPriceNode.isNumber() ? maxPriceNode.asInt() : null;
 
-		List<ChatDto.RecommendProduct> candidates = chatDao.searchCandidateProducts(keyword, shapeName, maxPrice);
+		List<ProductCard> candidates = searchCandidateProducts(memberId, keyword, shapeName, maxPrice);
 		if (candidates.isEmpty() && (shapeName != null || maxPrice != null)) {
-			candidates = chatDao.searchCandidateProducts(keyword, null, null);
+			candidates = searchCandidateProducts(memberId, keyword, null, null);
 		}
 
 		List<SafetyWarningDto.Warning> conditionWarnings = new ArrayList<>();
-		Map<Long, ChatDto.RecommendProduct> safeProductMap = new LinkedHashMap<>();
+		Map<Long, ProductCard> safeProductMap = new LinkedHashMap<>();
 		Map<Long, List<SafetyWarningDto.Warning>> safeWarningsMap = new LinkedHashMap<>();
 
-		for (ChatDto.RecommendProduct product : candidates) {
+		for (ProductCard product : candidates) {
 			List<SafetyWarningDto.Warning> productWarnings =
-					safetyService.checkProductSafety(memberId, product.getProductId());
+					safetyService.checkProductSafety(product);
 
 			boolean hasConditionConflict = productWarnings.stream()
 					.anyMatch(w -> "CONDITION".equals(w.getType()));
@@ -120,7 +126,7 @@ public class ChatServiceImpl implements ChatService {
 			if (hasConditionConflict) {
 				productWarnings.stream()
 						.filter(w -> "CONDITION".equals(w.getType()))
-						.forEach(conditionWarnings::add);
+						.forEach(w -> addWarning(conditionWarnings, w));
 			} else {
 				long productId = Long.valueOf(product.getProductId());
 				safeProductMap.put(productId, product);
@@ -128,7 +134,7 @@ public class ChatServiceImpl implements ChatService {
 			}
 		}
 
-		List<ChatDto.RecommendProduct> safeCandidates = new ArrayList<>(safeProductMap.values());
+		List<ProductCard> safeCandidates = new ArrayList<>(safeProductMap.values());
 
 		String answerPrompt = """
 				너는 영양제 상담 AI '필로그'야.
@@ -163,7 +169,7 @@ public class ChatServiceImpl implements ChatService {
 		JsonNode finalJson = callOpenAiJson(answerPrompt, contextForAnswer);
 		String finalReply = finalJson.path("reply").asText("조건에 맞는 영양제를 찾아보았습니다.");
 
-		List<ChatDto.RecommendProduct> recommendedProducts = new ArrayList<>();
+		List<ProductCard> recommendedProducts = new ArrayList<>();
 		Set<Long> selectedIds = new LinkedHashSet<>();
 
 		JsonNode idArray = finalJson.path("recommendedProductIds");
@@ -181,7 +187,7 @@ public class ChatServiceImpl implements ChatService {
 
 		if (recommendedProducts.isEmpty() && !safeCandidates.isEmpty()) {
 			for (int i = 0; i < Math.min(3, safeCandidates.size()); i++) {
-				ChatDto.RecommendProduct fallback = safeCandidates.get(i);
+				ProductCard fallback = safeCandidates.get(i);
 				recommendedProducts.add(fallback);
 			}
 		}
@@ -190,7 +196,7 @@ public class ChatServiceImpl implements ChatService {
 		for (Long pid : selectedIds) {
 			List<SafetyWarningDto.Warning> warnings = safeWarningsMap.get(pid);
 			if (warnings != null) {
-				finalWarnings.addAll(warnings);
+				warnings.forEach(w -> addWarning(finalWarnings, w));
 			}
 		}
 
@@ -208,6 +214,25 @@ public class ChatServiceImpl implements ChatService {
 
 		saveAssistantMessage(sessionId, finalReply, response);
 		return response;
+	}
+
+	//조건에 맞는 제품id를 찾고, 제품 정보와 주의는 제품 검색으로 가져옴 (리뷰 많은 순)
+	private List<ProductCard> searchCandidateProducts(int memberId, String keyword, String shapeName, Integer maxPrice) {
+		List<Integer> productIds = chatDao.findCandidateProductIds(keyword, shapeName, maxPrice);
+		if (productIds.isEmpty()) return List.of();
+
+		SearchDto searchDto = new SearchDto();
+		searchDto.setProductIds(productIds);
+		searchDto.setSort("reviewCnt");
+
+		List<ProductCard> products = productService.searchProduct(searchDto, memberId);
+		return products.subList(0, Math.min(MAX_CANDIDATES, products.size()));
+	}
+
+	//여러 제품에 같은 주의가 걸리면 한 번만 보여줌
+	private void addWarning(List<SafetyWarningDto.Warning> warnings, SafetyWarningDto.Warning warning) {
+		boolean exists = warnings.stream().anyMatch(w -> w.getMessage().equals(warning.getMessage()));
+		if (!exists) warnings.add(warning);
 	}
 
 	private String getTextOrNull(JsonNode node) {

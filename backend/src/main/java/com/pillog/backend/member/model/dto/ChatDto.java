@@ -2,6 +2,8 @@ package com.pillog.backend.member.model.dto;
 
 import java.util.List;
 
+import com.pillog.backend.nutrient.model.ProductCard;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -30,21 +32,8 @@ public class ChatDto {
 		private String reply;
 		private List<String> options;
 		private List<SafetyWarningDto.Warning> warnings;
-		private List<RecommendProduct> recommendProducts;
+		private List<ProductCard> recommendProducts;
 		private List<String> references;
-	}
-	
-	@Getter
-	@Setter
-	@Builder
-	@NoArgsConstructor
-	@AllArgsConstructor
-	public static class RecommendProduct {
-		private int productId;
-		private String productName;
-		private String brandName;
-		private Integer price;
-		private Double ratingAvg;
 	}
 	
 	@Getter

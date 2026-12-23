@@ -11,7 +11,7 @@
 		VALUES (#{memberId}, #{title})
 	</insert>
 	
-	<insert id="insertMessage" parameterType="com.pillog.backend.member.model.member.dto.ChatDto$MessageRow">
+	<insert id="insertMessage" parameterType="com.pillog.backend.member.model.dto.ChatDto$MessageRow">
 		INSERT INTO chat_message (session_id, sender, content, metadata)
 		VALUES (#{sessionId}, #{sender}, #{content}, #{metadata})
 	</insert>
@@ -24,19 +24,13 @@
 		LIMIT #{limit}
 	</select>
 	
-	<select id="searchCandidateProducts" resultType="com.pillog.backend.member.model.dto.ChatDto$RecommendProduct">
-		SELECT
-			p.product_id AS productId,
-			p.product_name AS productName,
-			b.brand_name AS brandName,
-			p.price AS price,
-			IFNULL(ROUND(AVG(r.rating), 1), 0.0) AS ratingAvg
+	<!-- 상담 조건에 맞는 제품id만 찾음. 제품 정보, 정렬, 주의는 ProductService.searchProduct로 가져옴 -->
+	<select id="findCandidateProductIds" resultType="int">
+		SELECT DISTINCT p.product_id
 		FROM product p
-		JOIN brand b ON b.brand_id = p.brand_id
 		JOIN shape s ON s.shape_id = p.shape_id 
 		LEFT JOIN product_nutrient pn ON pn.product_id = p.product_id 
 		LEFT JOIN nutrient n ON n.nutrient_id = pn.nutrient_id 
-		LEFT JOIN review r ON r.product_id = p.product_id 
 		<where>
 			<if test="keyword != null and keyword != ''">
 				AND (
@@ -52,8 +46,5 @@
 				AND p.price &lt;= #{maxPrice}
 			</if>
 		</where>
-		GROUP BY p.product_id, p.product_name, b.brand_name, p.price
-		ORDER BY ratingAvg DESC, p.view_cnt DESC 
-		LIMIT 12
 	</select>
 </mapper>

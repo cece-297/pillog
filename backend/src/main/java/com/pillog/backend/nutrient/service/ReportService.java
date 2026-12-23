@@ -1,21 +1,21 @@
 package com.pillog.backend.nutrient.service;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
 import org.springframework.stereotype.Service;
 
 import com.pillog.backend.nutrient.mapper.ProductMapper;
 import com.pillog.backend.nutrient.model.ProductCard;
-import com.pillog.backend.nutrient.model.ProductCaution;
 import com.pillog.backend.nutrient.model.Report;
 
 @Service
 public class ReportService {
 	private final ProductMapper mapper;
+	private final ProductService productService;
 	
-	ReportService(ProductMapper mapper) {
+	ReportService(ProductMapper mapper, ProductService productService) {
 		this.mapper = mapper;
+		this.productService = productService;
 	}
 	
 	public Report getReport(Integer memberId) {
@@ -26,7 +26,6 @@ public class ReportService {
 		ArrayList<ProductCard> MyProducts = mapper.selectMyProductList(memberId);
 		
 		ArrayList<ProductCard> takingProducts = new ArrayList<>(); //복용 중인 제품만
-		ArrayList<Integer> takingProductIds = new ArrayList<>();
 		int stoppedCnt = 0;
 		int dailyCost = 0;
 		
@@ -38,7 +37,6 @@ public class ReportService {
 			}
 			
 			takingProducts.add(product);
-			takingProductIds.add(product.getProductId());
 			
 			//기능성 태그 스트링->배열로 쪼개어 세팅
 			if(product.getFunctionTagsString() != null) product.setFunctionTags(product.getFunctionTagsString().split(","));
@@ -49,20 +47,8 @@ public class ReportService {
 			}
 		}
 		
-		//주의리스트 세팅 (id 목록이 비면 IN () 이 되어 sql 에러나므로 있을 때만)
-		if(takingProductIds.size() != 0) {
-			HashMap<Integer, ArrayList<ProductCaution>> cautionMap = new HashMap<>();
-			
-			for(ProductCaution caution : mapper.selectCautionList(memberId, takingProductIds)) {
-				int productId = caution.getProductId();
-				if(! cautionMap.containsKey(productId)) cautionMap.put(productId, new ArrayList<ProductCaution>());
-				cautionMap.get(productId).add(caution);
-			}
-			
-			for(ProductCard product : takingProducts) {
-				product.setCautions(cautionMap.get(product.getProductId())); //주의 없으면 null 세팅
-			}
-		}
+		//주의리스트 세팅
+		productService.setCautions(memberId, takingProducts);
 		
 		report.setTakingCnt(takingProducts.size());
 		report.setStoppedCnt(stoppedCnt);

@@ -1,5 +1,6 @@
 package com.pillog.backend.member.model.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.dao.DuplicateKeyException;
@@ -10,6 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.pillog.backend.member.exception.BusinessException;
 import com.pillog.backend.member.model.dao.TakingListDao;
 import com.pillog.backend.member.model.dto.TakingListDto;
+import com.pillog.backend.nutrient.mapper.ProductMapper;
+import com.pillog.backend.nutrient.model.ProductCard;
+import com.pillog.backend.nutrient.service.ProductService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -18,6 +22,8 @@ import lombok.RequiredArgsConstructor;
 public class TakingListServiceImpl implements TakingListService {
 	
 	private final TakingListDao takingListDao;
+	private final ProductMapper productMapper;
+	private final ProductService productService;
 	
 	@Override
 	@Transactional
@@ -42,8 +48,18 @@ public class TakingListServiceImpl implements TakingListService {
 	
 	@Override
 	@Transactional(readOnly = true)
-	public List<TakingListDto.ListItemResponse> getTakingList(Integer memberId, Boolean isTaking) {
-		return takingListDao.findTakingList(memberId, isTaking);
+	public TakingListDto.ListResponse getTakingList(Integer memberId) {
+		List<ProductCard> takingProducts = new ArrayList<>();
+		List<ProductCard> stoppedProducts = new ArrayList<>();
+		
+		for (ProductCard product : productMapper.selectMyProductList(memberId)) {
+			if (product.getIsTaking()) takingProducts.add(product);
+			else stoppedProducts.add(product);
+		}
+		
+		productService.setCautions(memberId, takingProducts); //주의는 복용 중인 제품만
+		
+		return new TakingListDto.ListResponse(takingProducts, stoppedProducts);
 	}
 	
 	@Override

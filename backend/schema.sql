@@ -67,6 +67,7 @@ CREATE TABLE takingList (
   product_id INT NOT NULL,
   is_taking BOOLEAN NOT NULL DEFAULT TRUE,
   start_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  end_at DATETIME NULL,
   PRIMARY KEY (member_id, product_id),
   CONSTRAINT fk_take_member FOREIGN KEY (member_id) REFERENCES member(member_id) ON DELETE CASCADE,
   CONSTRAINT fk_take_product FOREIGN KEY (product_id) REFERENCES product(product_id)

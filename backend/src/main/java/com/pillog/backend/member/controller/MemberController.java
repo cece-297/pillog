@@ -1,7 +1,5 @@
 package com.pillog.backend.member.controller;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -13,7 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.pillog.backend.member.model.dto.MemberStateDto;
@@ -52,11 +49,10 @@ public class MemberController {
 	}
 	
 	@GetMapping("/me/takingList")
-	public ResponseEntity<List<TakingListDto.ListItemResponse>> getTakingList(
-			@AuthenticationPrincipal Integer memberId,
-			@RequestParam(required = false) Boolean isTaking
+	public ResponseEntity<TakingListDto.ListResponse> getTakingList(
+			@AuthenticationPrincipal Integer memberId
 	) {
-		return ResponseEntity.ok(takingListService.getTakingList(memberId, isTaking));
+		return ResponseEntity.ok(takingListService.getTakingList(memberId));
 	}
 	
 	@PatchMapping("/me/takingList/{productId}")

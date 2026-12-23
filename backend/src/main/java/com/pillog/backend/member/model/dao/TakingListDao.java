@@ -1,7 +1,5 @@
 package com.pillog.backend.member.model.dao;
 
-import java.util.List;
-
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -26,11 +24,6 @@ public interface TakingListDao {
 	TakingListDto.ItemResponse findTakingItem(
 			@Param("memberId") Integer memberId,
 			@Param("productId") Integer productId
-	);
-	
-	List<TakingListDto.ListItemResponse> findTakingList(
-			@Param("memberId") Integer memberId,
-			@Param("isTaking") Boolean isTaking
 	);
 	
 	int updateTakingStatus(

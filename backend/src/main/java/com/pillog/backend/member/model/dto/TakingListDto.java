@@ -1,6 +1,9 @@
 package com.pillog.backend.member.model.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
+import com.pillog.backend.nutrient.model.ProductCard;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -36,16 +39,10 @@ public class TakingListDto {
 	}
 	
 	@Getter
-	@Setter
-	@NoArgsConstructor
 	@AllArgsConstructor
-	public static class ListItemResponse {
-		private Integer productId;
-		private String productName;
-		private String brandName;
-		private String image;
-		private Boolean isTaking;
-		private LocalDateTime startAt;
+	public static class ListResponse {
+		private List<ProductCard> takingProducts; //복용 중
+		private List<ProductCard> stoppedProducts; //복용 중단
 	}
 	
 	@Getter

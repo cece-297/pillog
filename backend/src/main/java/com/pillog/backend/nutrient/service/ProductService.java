@@ -101,6 +101,25 @@ public class ProductService {
 		return product;
 	}
 	
+	//제품 목록에 주의리스트 세팅 (복용 리포트, 마이페이지에서 사용)
+	public void setCautions(Integer memberId, List<ProductCard> products) {
+		if(memberId == null || products.size() == 0) return; //id 목록이 비면 IN () 이 되어 sql 에러남
+		
+		ArrayList<Integer> productIds = new ArrayList<>();
+		for(ProductCard product : products) productIds.add(product.getProductId());
+		
+		HashMap<Integer, ArrayList<ProductCaution>> cautionMap = new HashMap<>();
+		for(ProductCaution caution : mapper.selectCautionList(memberId, productIds)) {
+			int productId = caution.getProductId();
+			if(! cautionMap.containsKey(productId)) cautionMap.put(productId, new ArrayList<ProductCaution>());
+			cautionMap.get(productId).add(caution);
+		}
+		
+		for(ProductCard product : products) {
+			product.setCautions(cautionMap.get(product.getProductId())); //주의 없으면 null 세팅
+		}
+	}
+	
 	private String nomalizeKeyword(String keyword) {
 		if(keyword == null) {
 			return null;

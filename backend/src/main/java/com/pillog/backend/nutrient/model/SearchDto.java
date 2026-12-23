@@ -7,6 +7,7 @@ public class SearchDto {
 	private List<String> excludes;
 	private List<Integer> functionTags;
 	private List<Integer> shapes;
+	private List<Integer> productIds; //이 제품들 안에서만 검색 (AI 상담 추천 후보용)
 	private Integer minPrice, maxPrice; //null 허용해야하므로 Integer씀
 	private String sort;
 	
@@ -33,6 +34,12 @@ public class SearchDto {
 	}
 	public void setShapes(List<Integer> shapes) {
 		this.shapes = shapes;
+	}
+	public List<Integer> getProductIds() {
+		return productIds;
+	}
+	public void setProductIds(List<Integer> productIds) {
+		this.productIds = productIds;
 	}
 	public Integer getMinPrice() {
 		return minPrice;

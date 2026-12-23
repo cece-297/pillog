@@ -2,6 +2,7 @@ package com.pillog.backend.nutrient.controller;
 
 
 import java.util.List;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,14 +24,15 @@ public class ProductController {
 	}
 	
 	@GetMapping
-	public List<ProductCard> searchProduct(@ModelAttribute SearchDto searchDto) {
-		Integer memberId = 1;
+	public List<ProductCard> searchProduct(@ModelAttribute SearchDto searchDto,
+			@AuthenticationPrincipal Integer memberId) {
 		return service.searchProduct(searchDto, memberId);
 	}
 	
 	@GetMapping("/{productId}")
-	public Product getProductDetail(@PathVariable("productId") int productId) {
-		return service.getProductDetail(productId, 1);
+	public Product getProductDetail(@PathVariable("productId") int productId,
+			@AuthenticationPrincipal Integer memberId) {
+		return service.getProductDetail(productId, memberId);
 	}
 	
 	

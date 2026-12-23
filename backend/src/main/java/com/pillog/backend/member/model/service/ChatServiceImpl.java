@@ -183,7 +183,6 @@ public class ChatServiceImpl implements ChatService {
 			for (int i = 0; i < Math.min(3, safeCandidates.size()); i++) {
 				ChatDto.RecommendProduct fallback = safeCandidates.get(i);
 				recommendedProducts.add(fallback);
-				selectedIds.add(Long.valueOf(fallback.getProductId()));
 			}
 		}
 

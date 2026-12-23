@@ -1,5 +1,6 @@
 package com.pillog.backend.nutrient.controller;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,8 +19,7 @@ public class ReportController {
 	
 	
 	@GetMapping
-	public Report getReport() {
-		Integer memberId = 1;
+	public Report getReport(@AuthenticationPrincipal Integer memberId) {
 		return service.getReport(memberId);
 	}
 }

@@ -10,11 +10,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class MemberExceptionHandler {
 	
 	@ExceptionHandler(BusinessException.class)
-	public ResponseEntity<ErrorResponse> handleBuilnessException(BusinessException e) {
-		HttpStatus status = HttpStatus.BAD_REQUEST;
-		return ResponseEntity.status(status)
+	public ResponseEntity<ErrorResponse> handleBusinessException(BusinessException e) {
+		return ResponseEntity.status(e.getStatus())
 				.body(ErrorResponse.builder()
-						.code(status.name())
+						.code(e.getCode())
 						.message(e.getMessage())
 						.build());
 	}

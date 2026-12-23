@@ -29,7 +29,7 @@ public class ReviewController {
 	}
 	
 	@GetMapping
-	public List<Review> getProductReview(@PathVariable Integer productId, @RequestParam("sort") String sort) {
+	public List<Review> getProductReview(@PathVariable Integer productId, @RequestParam(value = "sort", required = false) String sort) {
 		return service.getProductReviews(productId, sort);
 	}
 	

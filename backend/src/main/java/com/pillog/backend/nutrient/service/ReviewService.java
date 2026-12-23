@@ -53,7 +53,7 @@ public class ReviewService {
 		try {
 			mapper.insert(review, memberId);
 		} catch (DuplicateKeyException e) {
-			throw new ReviewAlreadyExists("이미 존재하는 리뷰id");
+			throw new ReviewAlreadyExists("이미 이 제품에 작성한 리뷰가 있습니다");
 		} catch (DataIntegrityViolationException e) { 
 			//not null 위반
 			throw new ProductNotFound("찾을 수 없는 제품id : " + review.getProductId());
@@ -82,9 +82,9 @@ public class ReviewService {
 			review.getRating() != 5) throw new InvalidReview("별점은 1에서 5까지의 자연수만 가능합니다");
 		
 		
-		if(review.getContent() == null) throw new InvalidReview("내용은 필수입니다");
+		if(review.getContent() == null || review.getContent().isBlank()) throw new InvalidReview("내용은 필수입니다");
 		
 		if(review.getContent().length() > 1000 ||
-			review.getContent().length() < 10) throw new InvalidReview("내용은 10자이상 1000자 이하여야 합니다");
+			review.getContent().strip().length() < 10) throw new InvalidReview("내용은 앞뒤 공백을 빼고 10자 이상, 전체 1000자 이하여야 합니다");
 	}
 }

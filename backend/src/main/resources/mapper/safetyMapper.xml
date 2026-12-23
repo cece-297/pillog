@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.pillog.backend.member.model.dao.SafetyDao">
+
+	<select id="findDuplicateNutrients" resultType="com.pillog.backend.model.member.dto.SafetyWarningDto$DuplicateRow">
+		SELECT DISTINCT
+			n.nutrient_name AS nutrientName,
+			p.product_name AS takingProductName
+		FROM product_nutrient cand_pn
+		JOIN takingList tl
+		ON tl.member_id = #{memberId} AND tl.is_taking = TRUE
+		JOIN product_nutrient my_pn
+		ON my_pn.product_id = tl.product_id
+		AND my_pn.nutrient_id = cand_pn.nutrient_id
+		JOIN product p 
+		ON p.product_id = tl.product_id
+		JOIN nutrient n
+		ON n.nutrient_id = cand_pn.nutrient_id
+		WHERE cand_pn.product_id = #{candidateProductId}
+	</select>
+	
+	<select id="findStateWarnings" resultType="com.pillog.backend.member.model.dto.SafetyWarningDto$StateRow">
+		SELECT DISTINCT
+			s.state_name AS stateName,
+			n.nutrient_name AS nutrientName,
+			n.caution AS cautionDesc
+		FROM member_state ms
+		JOIN product_nutrient cand_pn ON cand_pn.product_id = #{candidateProductId}
+		JOIN nutrient_state ns ON ns.state_id = ms.state_id
+		AND ns.nutrient_id = cand_pn.nutrient_id
+		JOIN state s ON s.state_id = ms.state_id
+		JOIN nutrient n ON n.nutrient_id = cand_pn.nutrient_id
+		WHERE ms.member_id = #{memberId}
+	</select>
+	
+	<select id="findInteractionWarnings" resultType="com.pillog.backend.member.model.dto.SafetyWarningDto$InteractionRow">
+		SELECT DISTINCT
+			n1.nutrient_name AS myNutrient,
+			n2.nutrient_name AS candidateNutrient
+		FROM takingList tl
+		JOIN product_nutrient my_pn ON my_pn.product_id = tl.product_id
+		JOIN product_nutrient cand_pn ON cand_pn.product_id = #{candidateProductId}
+		JOIN nutrient_caution nc
+		ON (nc.nutrient_id = my_pn.nutrient_id AND nc.nutrient_id2 = cand_pn.nutrient_id)
+		OR (nc.nutrient_id = cand_pn.nutrient_id AND nc.nutrient_id2 = my_pn.nutrient_id)
+		JOIN nutrient n1 ON n1.nutrient_id = my_pn.nutrient_id
+		JOIN nutrient n2 ON n2.nutrient_id = cand_pn.nutrient_id
+		WHERE tl.member_id = #{memberId}
+		AND tl.is_taking = TRUE
+	</select>
+
+</mapper>

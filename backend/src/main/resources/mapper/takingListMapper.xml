@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.pillog.backend.member.model.dao.TakingListDao">
+
+	<select id="countProductById" resultType="int">
+		SELECT COUNT(*)
+		FROM product 
+		WHERE product_id = #{productId}
+	</select>
+	
+	<select id="countTakingItem" resultType="int">
+		SELECT COUNT(*)
+		FROM takingList
+		WHERE member_id = #{memberId}
+		AND product_id = #{productId}
+	</select>
+	
+	<insert id="insertTakingItem">
+		INSERT INTO takingList (member_id, product_id, is_taking)
+		VALUES (#{memberId}, #{productId}, #{isTaking})
+	</insert>
+	
+	<select id="findTakingItem" resultType="com.pillog.backend.member.model.dto.TakingListDto$ItemResponse">
+		SELECT product_id, is_taking, start_at
+		FROM takingList
+		WHERE member_id = #{memberId}
+		AND product_id = #{productId}
+	</select>
+	
+	<select id="findTakingList" resultType="com.pillog.backend.member.model.dto.TakingListDto$ListItemResponse">
+		SELECT t.product_id, p.product_name, b.brand_name, p.image, t.is_taking, t.start_at
+		FROM takingList t
+		JOIN product p ON t.product_id = p.product_id
+		JOIN brand b ON p.brand_id = b.brand_id
+		WHERE t.member_id = #{memberId}
+		<if test="isTaking != null">
+			AND t.is_taking = #{isTaking}
+		</if>
+		ORDER BY t.is_taking DESC, t.start_at DESC
+	</select>
+	
+	<update id="updateTakingStatus">
+		UPDATE takingList
+		SET is_taking = #{isTaking},
+			start_at = CURRENT_TIMESTAMP
+		WHERE member_id = #{memberId}
+		AND product_id = #{productId}
+	</update>
+	
+	<delete id="deleteTakingItem">
+		DELETE FROM takingList 
+		WHERE member_id = #{memberId}
+		AND product_id = #{productId}
+	</delete>
+
+</mapper>

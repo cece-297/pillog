@@ -5,6 +5,7 @@ import StarRating from './StarRating.vue'
 import CautionBadge from './CautionBadge.vue'
 import CompareToggle from './CompareToggle.vue'
 import FunctionTags from './FunctionTags.vue'
+import WishButton from './WishButton.vue'
 
 defineProps({ card: { type: Object, required: true } })
 const emit = defineEmits(['open'])
@@ -14,7 +15,7 @@ const emit = defineEmits(['open'])
   <article>
     <div class="top">
       <button type="button" :aria-label="`${card.productName} 상세 보기`" @click="emit('open')"><ProductImage :src="card.image" /></button>
-      <CompareToggle :card="card" />
+      <div class="buttons"><WishButton :card="card" /><CompareToggle :card="card" /></div>
     </div>
     <div>
       <p class="brand">{{ card.brandName }}</p>
@@ -35,6 +36,7 @@ const emit = defineEmits(['open'])
 <style scoped>
 article { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
 .top { display: flex; justify-content: space-between; align-items: flex-end; }
+.buttons { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; height: 88px; }
 .brand { color: var(--text-4); font-size: 13px; }
 .name { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 2px; }
 h2 { font-size: 17px; font-weight: 800; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }

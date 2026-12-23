@@ -3,6 +3,7 @@ import { reactive, ref, watch } from 'vue'
 import { searchProducts } from '../api/products'
 import { FUNCTION_TAGS, PRODUCT_SORTS, SHAPES } from '../constants'
 import { showToast } from '../stores/toast'
+import { loadWishList } from '../stores/wish'
 import ProductCard from '../components/ProductCard.vue'
 import ProductDetailModal from '../components/ProductDetailModal.vue'
 import SortMenu from '../components/SortMenu.vue'
@@ -59,6 +60,7 @@ function search() {
 }
 
 watch(sort, load, { immediate: true })
+loadWishList() // 카드의 찜 표시에 사용
 </script>
 
 <template>

@@ -5,6 +5,13 @@
 
 <mapper namespace="com.pillog.backend.member.model.dao.MemberStateDao">
 	
+	<select id="findStateIdsByMemberId" resultType="int">
+			SELECT state_id
+			FROM member_state
+			WHERE member_id = #{memberId}
+			ORDER BY state_id
+	</select>
+	
 	<select id="countExistingStates" resultType="int">
 			SELECT COUNT(*)
 			FROM state

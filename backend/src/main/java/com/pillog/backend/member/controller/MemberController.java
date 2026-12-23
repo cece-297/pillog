@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.pillog.backend.member.model.dto.MemberInfoDto;
 import com.pillog.backend.member.model.dto.MemberStateDto;
 import com.pillog.backend.member.model.dto.TakingListDto;
+import com.pillog.backend.member.model.service.MemberInfoService;
 import com.pillog.backend.member.model.service.MemberStateService;
 import com.pillog.backend.member.model.service.TakingListService;
 
@@ -26,8 +28,22 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class MemberController {
 
+	private final MemberInfoService memberInfoService;
 	private final MemberStateService memberStateService;
 	private final TakingListService takingListService;
+	
+	@GetMapping("/me")
+	public ResponseEntity<MemberInfoDto.Response> getMyInfo(@AuthenticationPrincipal Integer memberId) {
+		return ResponseEntity.ok(memberInfoService.getMyInfo(memberId));
+	}
+	
+	@PatchMapping("/me")
+	public ResponseEntity<MemberInfoDto.Response> updateMyInfo(
+			@AuthenticationPrincipal Integer memberId,
+			@Valid @RequestBody MemberInfoDto.UpdateRequest request
+	) {
+		return ResponseEntity.ok(memberInfoService.updateMyInfo(memberId, request));
+	}
 	
 	@PutMapping("/me/states")
 	public ResponseEntity<MemberStateDto.StatesResponse> updateMyStates(

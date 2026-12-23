@@ -8,6 +8,8 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface MemberStateDao {
 	
+	List<Integer> findStateIdsByMemberId(@Param("memberId") Integer memberId);
+	
 	int countExistingStates(@Param("stateIds") List<Integer> stateIds);
 	
 	int deleteAllByMemberId(@Param("memberId") Integer memberId);

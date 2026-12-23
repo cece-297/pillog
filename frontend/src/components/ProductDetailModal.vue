@@ -4,6 +4,7 @@ import { getProduct } from '../api/products'
 import { addTaking } from '../api/members'
 import { auth } from '../stores/auth'
 import { showToast } from '../stores/toast'
+import { loadWishList, wish } from '../stores/wish'
 import { priceText } from '../format'
 import { nutrientColor } from '../nutrientColors'
 import BaseModal from './BaseModal.vue'
@@ -11,6 +12,7 @@ import CautionBox from './CautionBox.vue'
 import CompareToggle from './CompareToggle.vue'
 import ProductImage from './ProductImage.vue'
 import ProductReviews from './ProductReviews.vue'
+import WishButton from './WishButton.vue'
 
 // 상세 응답에는 기능성 태그가 없어서 목록에서 쓰던 ProductCard를 그대로 받음
 const props = defineProps({ card: { type: Object, required: true } })
@@ -29,6 +31,7 @@ async function load() {
   }
 }
 load()
+if (wish.items === null) loadWishList() // 분석, 상담 화면에서 바로 열어도 찜 표시가 맞게 함
 
 // DB의 줄바꿈으로 문장을 나눔
 const precautions = computed(() => (product.value.precaution ?? '').split('\n').map((line) => line.trim()).filter(Boolean))
@@ -89,7 +92,8 @@ function onReviewChanged() {
 
       <div class="actions">
         <CompareToggle :card="card" class="compare" />
-        <button type="button" class="btn btn-outline" :disabled="adding" @click="add">내 영양제에 추가</button>
+        <WishButton :card="card" labeled />
+        <button type="button" class="btn btn-outline add" :disabled="adding" @click="add">내 영양제에 추가</button>
       </div>
 
       <div role="tablist" class="tabs">
@@ -147,9 +151,9 @@ dd { font-weight: 500; }
 .rating { display: flex; align-items: center; gap: 6px; font-size: 14px; }
 .rating span { color: var(--text-5); }
 .cautions { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-.actions { display: flex; gap: 8px; }
-.compare { flex: 1; height: 44px; border-radius: 12px; font-size: 15px; }
-.compare:not(.on) { border-color: var(--green-600); background: var(--green-600); color: #fff; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.compare { height: 44px; padding: 0 16px; border-radius: 12px; font-size: 15px; }
+.add { flex: 1; }
 
 .tabs { display: flex; gap: 24px; margin-top: 14px; border-bottom: 1px solid #eef0f3; background: #fff; }
 .tabs button { height: 48px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text-5); font-size: 16px; font-weight: 500; }
@@ -170,6 +174,8 @@ h4 i { flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 50
 @media (max-width: 720px) {
   .scroll > * { margin-inline: 20px; }
   .scroll > .content { flex: none; height: auto; padding: 0 20px 20px; overflow: visible; }
+  .compare { padding: 0 12px; }
+  .add { padding: 0 8px; }
   .tabs { position: sticky; top: 0; }
 }
 </style>

@@ -446,6 +446,13 @@ INSERT INTO product (product_id, product_name, brand_id, shape_id, portion, freq
   (269, '6년근 홍삼정 에버타임', 132, 2, '1포', 1, 30, '1일 1회, 1회 1포를 섭취하십시오', '⑴ 특수체질이거나 알레르기 체질인 경우에는 섭취 전에 반드시 원료명 및 함량을 확인하시기 바랍니다.\n⑵ 제품 개봉 또는 섭취 시 포장재에 의한 상처에 주의하시기 바랍니다.\n⑶ 의약품(당뇨치료제, 혈액항응고제) 복용 시 섭취에 주의 하십시오.\n⑷ 유통기한이 경과된 제품은 섭취하지 마십시오.', '홍삼, 6년근(고시형), 물엿, 프락토올리고당, 정제수, 기타 농산가공품, 사양벌꿀, 잔탄검, 구연산', 35500),
   (270, '100억 유산균', 61, 1, '1캡슐', 1, 60, '1일 1회, 1회 1캡슐(0.37g)을 충분한 물과 함께 섭취 하십시오.', '(1) 질환이 있거나 의약품 복용 시 전문가와 상담하십시오.\n(2) 알레르기 체질 등은 개인에 따라 과민반응을 나타낼 수 있습니다.\n(3) 어린이가 함부로 섭취하지 않도록 일일섭취량 방법을 지도하십시오.\n(4) 이상사례 발생 시 섭취를 중단하고 전문가와 상담하십시오.\n(5) 임산부, 수유부가 섭취하셔도 좋으나, 개인의 건강 상태에 따라 의사와 상담 후 섭취를 권장드립니다.\n(6) 개봉 또는 섭취시 포장재에 의해 상처를 입을 수 있으니 주의하시기 바랍니다.', 'Bifidobacterium animalis ssp. lactis(고시형), Lactiplantibacillus plantarum(고시형), Lacticaseibacillus rhamnosus(고시형), 히드록시프로필메틸셀룰로스, 정제수, 카라기난, 소르비탄지방산에스테르, 염화마그네슘, 글리세린, 염화칼륨, 난소화성말토덱스트린(고시형), 해조칼슘, 결정셀룰로스, 프락토올리고당(고시형), 이산화규소, 스테아린산마그네슘', NULL);
 
+-- 제품 사진 주소 (266행, 사진이 없는 72, 77, 100, 197은 NULL)
+-- 이미 데이터를 넣은 컴퓨터에서는 이 UPDATE만 따로 실행하면 됨
+UPDATE product
+SET image = CONCAT('https://res.cloudinary.com/gxytcivg/image/upload/products/', product_id, '.jpg')
+WHERE product_id BETWEEN 1 AND 270
+  AND product_id NOT IN (72, 77, 100, 197);
+
 -- 유효성분 (96행)
 INSERT INTO nutrient (nutrient_id, nutrient_name, functionality, precaution) VALUES
   (1, '비타민 A', '- 어두운 곳에서 시각 적응을 위해 필요\n- 피부와 점막을 형성하고 기능을 유지하는데 필요\n- 상피세포의 성장과 발달에 필요', NULL),
@@ -2277,6 +2284,12 @@ INSERT INTO caution_nutrient (caution_id, nutrient_id) VALUES
   (25, 20),
   (26, 10),
   (27, 16);
+
+-- 흡연자 섭취 주의 문구 (베타카로틴, 마리골드꽃추출물 둘 다 안내)
+-- 이미 데이터를 넣은 컴퓨터에서는 이 UPDATE만 따로 실행하면 됨
+UPDATE caution
+SET caution_content = '고용량 베타카로틴과 마리골드꽃추출물은 흡연자가 섭취하기 전에 전문가와 상담이 필요해요. 특히 고용량 베타카로틴은 폐암 위험을 높일 수 있어요.'
+WHERE caution_name = '흡연자 섭취 주의';
 
 COMMIT;
 

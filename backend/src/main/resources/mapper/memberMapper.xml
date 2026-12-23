@@ -25,4 +25,10 @@
 			VALUES (#{providerId}, #{provider}, #{nickname}, #{email}, #{profileImage})
 	</insert>
 	
+	<update id="updateMemberInfo" parameterType="com.pillog.backend.member.model.dto.MemberDto">
+			UPDATE member
+			SET nickname = #{nickname}, gender = #{gender}, height = #{height}, weight = #{weight}
+			WHERE member_id = #{memberId}
+	</update>
+	
 </mapper>

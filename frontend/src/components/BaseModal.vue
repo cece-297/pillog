@@ -1,4 +1,8 @@
 <!-- 팝업 틀. ESC, 바깥 클릭, X 버튼으로 닫힘. 포커스 가두기와 배경 막기는 dialog가 해줌 -->
+<script>
+let openCount = 0 // 팝업 위에 팝업이 떠 있을 때 위쪽만 닫아도 배경 스크롤이 안 풀리게 셈
+</script>
+
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
@@ -13,10 +17,11 @@ const dialog = ref(null)
 onMounted(() => {
   dialog.value.showModal()
   dialog.value.focus() // 안 하면 첫 번째 버튼에 포커스 테두리가 생김
+  openCount++
   document.body.style.overflow = 'hidden'
 })
 onBeforeUnmount(() => {
-  document.body.style.overflow = ''
+  if (--openCount === 0) document.body.style.overflow = ''
 })
 </script>
 

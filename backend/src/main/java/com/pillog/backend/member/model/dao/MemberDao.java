@@ -16,5 +16,7 @@ public interface MemberDao {
 	MemberDto findById(@Param("memberId") Integer memberId);
 	
 	int insertMember(MemberDto member);
+	
+	int updateMemberInfo(MemberDto member);
 
 }

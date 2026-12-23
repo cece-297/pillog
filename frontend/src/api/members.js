@@ -7,5 +7,6 @@ export const addTaking = (productId) => request('POST', `${TAKING}/${productId}`
 export const updateTaking = (productId, isTaking) => request('PATCH', `${TAKING}/${productId}`, { isTaking })
 export const deleteTaking = (productId) => request('DELETE', `${TAKING}/${productId}`)
 
-// 기존 상태를 전부 지우고 보낸 목록으로 바꿈
-export const updateStates = (states) => request('PUT', '/members/me/states', { states })
+export const getMyInfo = () => request('GET', '/members/me')
+// 건강 상태(states)는 기존 상태를 전부 지우고 보낸 목록으로 바꿈
+export const updateMyInfo = (info) => request('PATCH', '/members/me', info)

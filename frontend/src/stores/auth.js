@@ -29,11 +29,16 @@ export function saveTokens({ accessToken, refreshToken, memberId }) {
   save()
 }
 
-// 내 정보 조회 API가 아직 없어서 닉네임과 사진은 구글 토큰에서 꺼내 씀 (회원가입 때 백엔드가 저장하는 값과 같음)
+// 로그인 직후에는 구글 토큰의 이름과 사진을 쓰고, 닉네임은 내 정보를 불러오면 서버 값으로 바뀜 (stores/me.js)
 export function saveProfile(googleIdToken) {
   const { name, email, picture } = decodeJwt(googleIdToken)
   auth.nickname = name || email.split('@')[0]
   auth.picture = picture ?? ''
+  save()
+}
+
+export function saveNickname(nickname) {
+  auth.nickname = nickname
   save()
 }
 

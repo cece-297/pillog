@@ -24,6 +24,12 @@ public interface ProductMapper {
 	
 	public ArrayList<ProductCard> selectMyProductList(@Param("memberId") Integer memberId);
 	
+	public ArrayList<ProductCard> selectWishList(@Param("memberId") Integer memberId);
+	
+	public void insertWish(@Param("memberId") Integer memberId, @Param("productId") Integer productId);
+	
+	public void deleteWish(@Param("memberId") Integer memberId, @Param("productId") Integer productId);
+	
 	public ArrayList<NameCnt> selectFunctionTagCounts(@Param("memberId") Integer memberId);
 	
 	public ArrayList<NameCnt> selectNutrientCounts(@Param("memberId") Integer memberId);

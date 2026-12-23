@@ -231,6 +231,48 @@
 	ORDER BY t.start_at DESC, p.product_id
 	</select>
 	
+	<!-- 찜 목록 (컬럼은 탐색 목록 selectProductList와 같음) -->
+	<select id="selectWishList" resultType="ProductCard">
+		SELECT 
+			p.product_id,
+			p.image,
+			p.product_name,
+			b.brand_name,
+			p.price,
+			ifnull((select round(avg(r.rating), 1)
+						from review r
+						where r.product_id = p.product_id), 0) as rating,
+	    	(select count(*)
+				from review r
+				where r.product_id = p.product_id) AS review_cnt,
+			(select group_concat(n.nutrient_name ORDER BY n.nutrient_id SEPARATOR ' · ')
+				from product_nutrient pn
+				join nutrient n on pn.nutrient_id = n.nutrient_id 
+				where pn.product_id = p.product_id) AS nutrients,
+			(select group_concat(DISTINCT f.function_tag_name ORDER BY f.function_tag_id SEPARATOR ',')
+				from product_nutrient pn
+				left join nutrient_function_tag nf on pn.nutrient_id = nf.nutrient_id
+				left join function_tag f on nf.function_tag_id = f.function_tag_id
+				where pn.product_id = p.product_id) AS function_tags_string
+		FROM wishList w
+		JOIN product p on w.product_id = p.product_id
+		LEFT JOIN brand b on p.brand_id = b.brand_id
+		WHERE w.member_id = #{memberId}
+		ORDER BY p.product_id
+	</select>
+	
+	<!-- 이미 찜한 제품이면 그대로 둠 -->
+	<insert id="insertWish">
+		INSERT INTO wishList (member_id, product_id)
+		VALUES (#{memberId}, #{productId})
+		ON DUPLICATE KEY UPDATE product_id = wishList.product_id
+	</insert>
+	
+	<delete id="deleteWish">
+		DELETE FROM wishList
+		WHERE member_id = #{memberId} AND product_id = #{productId}
+	</delete>
+	
 	<!-- 복용 중인 제품의 기능성 태그별 제품 수 (한 제품에 같은 태그 성분이 여러개여도 1개로 셈) -->
 	<select id="selectFunctionTagCounts" resultType = "NameCnt">
 		SELECT

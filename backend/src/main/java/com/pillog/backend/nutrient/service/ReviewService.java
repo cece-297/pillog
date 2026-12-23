@@ -27,6 +27,10 @@ public class ReviewService {
 		return mapper.selectProductReviews(productId, sort);
 	}
 	
+	public List<Review> getMemberReviews(Integer memberId, String sort) {
+		return mapper.selectMemberReviews(memberId, sort);
+	}
+	
 	public ReviewStatistic getProductReviewStatistic(Integer productId) {
 		return mapper.selectProductReviewStatistic(productId);
 	}

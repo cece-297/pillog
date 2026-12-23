@@ -1,8 +1,10 @@
 package com.pillog.backend.nutrient.model;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 
@@ -13,6 +15,9 @@ public class ProductCard {
 	@JsonIgnore private String functionTagsString; //기능성태그,로 나열
 	private String[] functionTags;
 	private ArrayList<ProductCaution> cautions;
+	@JsonFormat(pattern = "yyyy.MM.dd") private LocalDateTime startAt; //복용 시작일 (복용 리포트에서만 사용)
+	private Integer days; //n일분 (복용 리포트 비용 계산용)
+	private Boolean isTaking; //true: 복용 중, false: 복용 중단
 	
 	
 	
@@ -83,6 +88,27 @@ public class ProductCard {
 	}
 	public void setCautions(ArrayList<ProductCaution> cautions) {
 		this.cautions = cautions;
+	}
+	
+	public LocalDateTime getStartAt() {
+		return startAt;
+	}
+	public void setStartAt(LocalDateTime startAt) {
+		this.startAt = startAt;
+	}
+	
+	public Integer getDays() {
+		return days;
+	}
+	public void setDays(Integer days) {
+		this.days = days;
+	}
+	
+	public Boolean getIsTaking() {
+		return isTaking;
+	}
+	public void setIsTaking(Boolean isTaking) {
+		this.isTaking = isTaking;
 	}
 
 }

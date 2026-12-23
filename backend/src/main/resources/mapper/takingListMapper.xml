@@ -19,7 +19,7 @@
 	</select>
 	
 	<insert id="insertTakingItem">
-		INSERT INTO takingList (member_id, product_id, is_taking, end_at)
+		INSERT INTO takingList (member_id, product_id, is_taking)
 		VALUES (#{memberId}, #{productId}, #{isTaking}, IF(#{isTaking}, NULL, CURRENT_TIMESTAMP))
 	</insert>
 	
@@ -35,7 +35,6 @@
 	<update id="updateTakingStatus">
 		UPDATE takingList
 		SET start_at = IF(#{isTaking} AND NOT is_taking, CURRENT_TIMESTAMP, start_at),
-			end_at = IF(is_taking = #{isTaking}, end_at, IF(#{isTaking}, NULL, CURRENT_TIMESTAMP)),
 			is_taking = #{isTaking}
 		WHERE member_id = #{memberId}
 		AND product_id = #{productId}

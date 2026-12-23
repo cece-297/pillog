@@ -194,7 +194,7 @@ main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brand { margin-top: 4px; color: var(--text-4); font-size: 12px; }
 .name { font-size: 15px; font-weight: 800; line-height: 1.4; text-align: left; }
-.nutrients { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--text-3); }
+.nutrients { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); }
 .bottom { margin-top: auto; padding-top: 6px; }
 .bottom b { font-size: 16px; }
 .references { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-4); font-size: 13px; }

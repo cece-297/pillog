@@ -45,7 +45,7 @@ h2 button { font-weight: inherit; text-align: left; }
 .price { font-size: 18px; font-weight: 800; }
 .no-price { color: var(--text-4); font-size: 14px; }
 .nutrients {
-  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   padding-top: 12px; border-top: 1px solid var(--line-light); color: var(--text-3); font-size: 13px; line-height: 1.55;
 }
 </style>

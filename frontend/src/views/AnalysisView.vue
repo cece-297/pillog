@@ -207,10 +207,10 @@ tfoot td:last-child { color: var(--green-700); }
 .taking { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .taking .card { display: flex; align-items: center; gap: 16px; width: 100%; height: 100%; padding: 20px; text-align: left; }
 .taking-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; color: var(--text-3); font-size: 13px; line-height: 1.5; }
-.name { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.name { display: flex; align-items: center; gap: 4px 8px; }
 .taking-text strong { color: var(--text); font-size: 16px; font-weight: 800; }
 .brand { color: var(--text-4); font-size: 12px; }
-.nutrients { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.nutrients { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .start { align-self: flex-end; margin-top: auto; font-size: 12px; }
 
 @media (max-width: 900px) {
@@ -224,5 +224,6 @@ tfoot td:last-child { color: var(--green-700); }
   .bubble::before { display: none; }
   .pilli-hero { width: 108px; height: 160px; margin-bottom: 0; }
   .page { padding-top: 40px; }
+  .name { flex-wrap: wrap; } /* 좁은 화면에서 이름이 길면 태그를 다음 줄로 넘김 */
 }
 </style>

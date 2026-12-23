@@ -60,7 +60,7 @@ li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-templa
 li > :first-child, .info { grid-row: 1 / 3; }
 .info { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .brand { margin-bottom: -8px; color: var(--text-4); font-size: 13px; }
-.name { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.name { display: flex; align-items: center; gap: 6px 8px; }
 h3 { font-size: 17px; font-weight: 800; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
 h3 button { font-weight: inherit; text-align: left; }
 .wish { justify-self: end; }
@@ -74,6 +74,7 @@ h3 button { font-weight: inherit; text-align: left; }
   .scroll { padding: 16px 16px 20px; }
   li { gap: 10px 12px; padding: 14px; }
   .info { grid-row: 1; }
+  .name { flex-wrap: wrap; } /* 좁은 화면에서 이름이 길면 태그를 다음 줄로 넘김 */
   .numbers { grid-area: 2 / 2 / 3 / 4; flex-direction: row; align-items: center; align-self: center; justify-content: space-between; }
 }
 </style>

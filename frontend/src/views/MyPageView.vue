@@ -201,9 +201,9 @@ li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; paddin
 .stopped .image, .stopped .product { opacity: 0.65; }
 .product { flex: 1 1 200px; min-width: 0; }
 .brand { font-size: 13px; }
-.name { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: var(--text); font-size: 17px; }
+.name { display: flex; align-items: center; gap: 4px 8px; color: var(--text); font-size: 17px; }
 .name button { font-weight: 700; text-align: left; }
-.nutrients { margin-top: 4px; line-height: 1.5; }
+.nutrients { overflow: hidden; margin-top: 4px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .control { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; margin-left: auto; font-size: 13px; }
 .switch { display: flex; align-items: center; gap: 8px; }
 .switch b { color: var(--text-5); }
@@ -218,5 +218,6 @@ li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; paddin
   .panel { padding: 20px; }
   .profile { padding: 0; }
   .profile-top { padding: 20px; }
+  .name { flex-wrap: wrap; } /* 좁은 화면에서 이름이 길면 태그를 다음 줄로 넘김 */
 }
 </style>

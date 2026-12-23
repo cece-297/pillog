@@ -1,0 +1,48 @@
+<script setup>
+import { priceText } from '../format'
+import ProductImage from './ProductImage.vue'
+import StarRating from './StarRating.vue'
+import CautionBadge from './CautionBadge.vue'
+import CompareToggle from './CompareToggle.vue'
+
+defineProps({ card: { type: Object, required: true } })
+const emit = defineEmits(['open'])
+</script>
+
+<template>
+  <article>
+    <div class="top">
+      <button type="button" :aria-label="`${card.productName} 상세 보기`" @click="emit('open')"><ProductImage :src="card.image" /></button>
+      <CompareToggle :card="card" />
+    </div>
+    <div>
+      <p class="brand">{{ card.brandName }}</p>
+      <h2><button type="button" @click="emit('open')">{{ card.productName }}</button></h2>
+      <CautionBadge v-if="card.cautions" :cautions="card.cautions" class="cautions" />
+    </div>
+    <div class="numbers">
+      <StarRating :rating="card.rating" :review-cnt="card.reviewCnt" />
+      <span :class="card.price === null ? 'no-price' : 'price'">{{ priceText(card.price) }}</span>
+    </div>
+    <div v-if="card.functionTags" class="tags">
+      <span v-for="tag in card.functionTags" :key="tag" class="tag">{{ tag }}</span>
+    </div>
+    <p v-if="card.nutrients" class="nutrients" :title="card.nutrients">{{ card.nutrients }}</p>
+  </article>
+</template>
+
+<style scoped>
+article { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+.top { display: flex; justify-content: space-between; align-items: flex-end; }
+.brand { color: var(--text-4); font-size: 13px; }
+h2 { margin-top: 2px; font-size: 17px; font-weight: 800; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+h2 button { font-weight: inherit; text-align: left; }
+.cautions { margin-top: 8px; }
+.numbers { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.price { font-size: 18px; font-weight: 800; }
+.no-price { color: var(--text-4); font-size: 14px; }
+.nutrients {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  padding-top: 12px; border-top: 1px solid var(--line-light); color: var(--text-3); font-size: 13px; line-height: 1.55;
+}
+</style>

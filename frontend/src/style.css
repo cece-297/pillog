@@ -1,0 +1,56 @@
+:root {
+  --green-50: #ecfdf5;
+  --green-100: #d1fae5;
+  --green-500: #10b981;
+  --green-600: #059669;
+  --green-700: #047857;
+  --text: #191f28;
+  --text-2: #333d4b;
+  --text-3: #4e5968;
+  --text-4: #6b7684;
+  --text-5: #8b95a1;
+  --line: #e5e8eb;
+  --line-light: #f2f4f6;
+  --gray-bg: #f2f4f6;
+  --shadow: 0 4px 20px rgba(16, 24, 40, 0.05);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--text);
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+input, textarea { font: inherit; color: inherit; }
+input::placeholder, textarea::placeholder { color: var(--text-5); }
+:focus-visible { outline: 2px solid var(--green-500); outline-offset: 2px; }
+
+/* 여러 화면에서 같이 쓰는 것들 */
+.page { width: 100%; max-width: 1072px; margin: 0 auto; padding: 36px 64px 72px; }
+.panel { border-radius: 24px; background: #fff; box-shadow: var(--shadow); }
+.notice { padding: 60px 20px; text-align: center; font-size: 15px; line-height: 1.7; color: var(--text-4); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: 12px;
+  font-size: 15px; font-weight: 700; white-space: nowrap;
+}
+.btn-primary { background: var(--green-600); color: #fff; }
+.btn-outline { border-color: var(--line); background: #fff; color: var(--text-3); }
+.btn-soft { border-color: var(--green-500); background: var(--green-50); color: var(--green-700); }
+
+.tag { padding: 4px 10px; border-radius: 8px; background: var(--green-50); color: var(--green-700); font-size: 13px; font-weight: 700; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+@media (max-width: 720px) {
+  .page { padding: 24px 20px 56px; }
+}

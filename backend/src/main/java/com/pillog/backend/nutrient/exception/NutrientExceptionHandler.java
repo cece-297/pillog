@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -38,7 +39,26 @@ public class NutrientExceptionHandler {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("REVIEW_NOT_FOUND", e.getMessage()));
 	}
 	
+	//별점, 내용 검증 실패
+	@ExceptionHandler(InvalidReview.class)
+	public ResponseEntity<ErrorResponse> handleInvalidReview(InvalidReview e) {
+		log.warn("{}", e.getMessage());
+		return ResponseEntity.badRequest().body(new ErrorResponse("INVALID_REVIEW", e.getMessage()));
+	}
 	
+	//같은 제품에 리뷰 중복 등록
+	@ExceptionHandler(ReviewAlreadyExists.class)
+	public ResponseEntity<ErrorResponse> handleReviewAlreadyExists(ReviewAlreadyExists e) {
+		log.warn("{}", e.getMessage());
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("REVIEW_ALREADY_EXISTS", e.getMessage()));
+	}
+	
+	//요청 본문이 없거나 JSON 형식, 타입이 잘못됨
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException e) {
+		log.warn("요청 본문 읽기 실패 : {}", e.getMessage());
+		return ResponseEntity.badRequest().body(new ErrorResponse("INVALID_REQUEST_BODY", "요청 본문이 없거나 형식이 올바르지 않습니다"));
+	}
 	
 	//요청 패러미터 바인딩 실패
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,21 +42,20 @@ public class ReviewController {
 	
 	@PutMapping("/{reviewId}")
 	public ResponseEntity<Review> updateReview(@RequestBody Review review, 
-												@PathVariable Integer reviewId) {
-		Integer memberId = 1;
+												@PathVariable Integer reviewId,
+												@AuthenticationPrincipal Integer memberId) {
 		return ResponseEntity.ok().body(service.updateReview(review, reviewId, memberId));
 	}
 	
 	@PostMapping
-	public ResponseEntity<Review> postReview(@PathVariable Integer productId, @RequestBody Review review) {
-		Integer memberId = 1;
+	public ResponseEntity<Review> postReview(@PathVariable Integer productId, @RequestBody Review review,
+												@AuthenticationPrincipal Integer memberId) {
 		review.setProductId(productId);
 		return ResponseEntity.status(HttpStatus.CREATED).body(service.postReview(review, memberId));
 	}
 		
 	@DeleteMapping("/{reviewId}")
-	public ResponseEntity<Void> deleteReview(@PathVariable Integer reviewId) {
-		Integer memberId = 1;
+	public ResponseEntity<Void> deleteReview(@PathVariable Integer reviewId, @AuthenticationPrincipal Integer memberId) {
 		service.deleteReview(reviewId, memberId);
 		return ResponseEntity.ok().build();
 	}

@@ -39,7 +39,7 @@ public class SecurityConfig {
 			.exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/auth/**", "/api/auth/**", "/health", "/error").permitAll()
-				.requestMatchers(HttpMethod.GET, "/products/**").permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
 				.anyRequest().authenticated()
 			)
 			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

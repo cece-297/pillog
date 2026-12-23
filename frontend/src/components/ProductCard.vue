@@ -4,6 +4,7 @@ import ProductImage from './ProductImage.vue'
 import StarRating from './StarRating.vue'
 import CautionBadge from './CautionBadge.vue'
 import CompareToggle from './CompareToggle.vue'
+import FunctionTags from './FunctionTags.vue'
 
 defineProps({ card: { type: Object, required: true } })
 const emit = defineEmits(['open'])
@@ -17,16 +18,16 @@ const emit = defineEmits(['open'])
     </div>
     <div>
       <p class="brand">{{ card.brandName }}</p>
-      <h2><button type="button" @click="emit('open')">{{ card.productName }}</button></h2>
-      <CautionBadge v-if="card.cautions" :cautions="card.cautions" class="cautions" />
+      <div class="name">
+        <h2><button type="button" @click="emit('open')">{{ card.productName }}</button></h2>
+        <CautionBadge v-if="card.cautions" :cautions="card.cautions" />
+      </div>
     </div>
     <div class="numbers">
       <StarRating :rating="card.rating" :review-cnt="card.reviewCnt" />
       <span :class="card.price === null ? 'no-price' : 'price'">{{ priceText(card.price) }}</span>
     </div>
-    <div v-if="card.functionTags" class="tags">
-      <span v-for="tag in card.functionTags" :key="tag" class="tag">{{ tag }}</span>
-    </div>
+    <FunctionTags v-if="card.functionTags" :tags="card.functionTags" />
     <p v-if="card.nutrients" class="nutrients" :title="card.nutrients">{{ card.nutrients }}</p>
   </article>
 </template>
@@ -35,9 +36,9 @@ const emit = defineEmits(['open'])
 article { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
 .top { display: flex; justify-content: space-between; align-items: flex-end; }
 .brand { color: var(--text-4); font-size: 13px; }
-h2 { margin-top: 2px; font-size: 17px; font-weight: 800; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.name { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 2px; }
+h2 { font-size: 17px; font-weight: 800; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
 h2 button { font-weight: inherit; text-align: left; }
-.cautions { margin-top: 8px; }
 .numbers { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
 .price { font-size: 18px; font-weight: 800; }
 .no-price { color: var(--text-4); font-size: 14px; }

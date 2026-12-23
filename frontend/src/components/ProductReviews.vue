@@ -95,6 +95,7 @@ async function remove(reviewId) {
     <div class="statistic">
       <div class="average">
         <strong>{{ statistic.avg.toFixed(1) }}</strong>
+        <span class="review-stars" aria-hidden="true">{{ '★'.repeat(Math.round(statistic.avg)) }}<i>{{ '★'.repeat(5 - Math.round(statistic.avg)) }}</i></span>
         <span>리뷰 {{ statistic.reviewCnt }}개</span>
       </div>
       <ul>
@@ -107,7 +108,9 @@ async function remove(reviewId) {
     </div>
 
     <p v-if="auth.memberId === null" class="guide">로그인하면 리뷰를 쓸 수 있어요.</p>
-    <button v-else-if="!form.open && !hasMine" type="button" class="btn btn-soft write" @click="openForm()">리뷰 쓰기</button>
+    <button v-else-if="!form.open && !hasMine" type="button" class="btn btn-soft write" @click="openForm()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13 7 4 4" /></svg>리뷰 쓰기
+    </button>
 
     <form v-if="form.open" @submit.prevent="save">
       <div role="radiogroup" aria-label="별점" class="stars">
@@ -155,6 +158,7 @@ async function remove(reviewId) {
 <style scoped>
 .statistic { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 24px 0; }
 .average { display: flex; flex: 0 0 140px; flex-direction: column; align-items: center; gap: 8px; color: var(--text-5); font-size: 13px; }
+.average .review-stars { font-size: 16px; }
 .average strong { color: var(--text); font-size: 44px; font-weight: 800; line-height: 1; }
 .statistic ul { display: flex; flex: 1 1 240px; flex-direction: column; gap: 6px; }
 .statistic li { display: flex; align-items: center; gap: 10px; color: var(--text-3); font-size: 13px; }

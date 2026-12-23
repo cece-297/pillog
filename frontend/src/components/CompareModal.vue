@@ -1,8 +1,9 @@
 <script setup>
-import { computed, reactive, watch } from 'vue'
+import { computed, reactive } from 'vue'
 import { getProduct } from '../api/products'
 import { compare, removeCompare } from '../stores/compare'
 import { dailyCost, priceText, won } from '../format'
+import { nutrientColor } from '../nutrientColors'
 import BaseModal from './BaseModal.vue'
 import CautionBadge from './CautionBadge.vue'
 import ProductImage from './ProductImage.vue'
@@ -22,30 +23,39 @@ for (const { productId } of compare.items) {
 
 const products = computed(() => compare.items.map((card) => ({ card, detail: details[card.productId], error: errors[card.productId] })))
 const columns = computed(() => ({
-  gridTemplateColumns: `72px repeat(${compare.items.length}, minmax(0, 1fr))`,
-  minWidth: `${72 + compare.items.length * 170}px`, // 좁은 화면에서는 가로로 스크롤
+  gridTemplateColumns: `112px repeat(${compare.items.length}, minmax(0, 1fr))`,
+  minWidth: `${112 + compare.items.length * 170}px`, // 좁은 화면에서는 가로로 스크롤
 }))
 
 const monthlyCost = (detail) => (detail.price === null ? null : dailyCost(detail) * 30)
 
+// values 중 value가 최솟값이면 'min', 최댓값이면 'max'
+function rank(value, values) {
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  if (min === max) return ''
+  return { [min]: 'min', [max]: 'max' }[value] ?? ''
+}
+
 // 30일 비용이 가장 싼 제품은 파랑, 가장 비싼 제품은 빨강
 function costClass(detail) {
   const costs = products.value.map((p) => p.detail && monthlyCost(p.detail)).filter((cost) => cost != null)
-  const min = Math.min(...costs)
-  const max = Math.max(...costs)
-  if (min === max) return ''
-  return { [min]: 'cheapest', [max]: 'priciest' }[monthlyCost(detail)] ?? ''
+  return { min: 'best', max: 'worst' }[rank(monthlyCost(detail), costs)]
 }
 
-watch(() => compare.items.length, (count) => {
-  if (count === 0) emit('close')
-})
+// 별점이 가장 높은 제품은 파랑, 가장 낮은 제품은 빨강. 리뷰가 없는 제품은 빼고 비교
+const latest = ({ card, detail }) => detail ?? card
+function ratingClass(product) {
+  const ratings = products.value.map(latest).filter((p) => p.reviewCnt > 0).map((p) => p.rating)
+  return latest(product).reviewCnt > 0 ? { max: 'best', min: 'worst' }[rank(latest(product).rating, ratings)] : ''
+}
 </script>
 
 <template>
   <BaseModal label="비교하기" :width="1040" @close="emit('close')">
     <h2>비교하기 <span>{{ compare.items.length }}</span></h2>
-    <div class="scroll">
+    <p v-if="!compare.items.length" class="notice">비교할 제품을 담아 주세요.</p>
+    <div v-else class="scroll">
       <div class="row head" :style="columns">
         <div></div>
         <div v-for="{ card } in products" :key="card.productId" class="product">
@@ -58,8 +68,8 @@ watch(() => compare.items.length, (count) => {
       </div>
       <div class="row" :style="columns">
         <div class="title">리뷰</div>
-        <div v-for="{ card, detail } in products" :key="card.productId">
-          <StarRating :rating="(detail ?? card).rating" :review-cnt="(detail ?? card).reviewCnt" />
+        <div v-for="product in products" :key="product.card.productId">
+          <StarRating :rating="latest(product).rating" :review-cnt="latest(product).reviewCnt" :class="ratingClass(product)" />
         </div>
       </div>
       <div class="row" :style="columns">
@@ -70,7 +80,9 @@ watch(() => compare.items.length, (count) => {
       </div>
       <div class="row" :style="columns">
         <div class="title">유효성분</div>
-        <div v-for="{ card } in products" :key="card.productId">{{ card.nutrients }}</div>
+        <ul v-for="{ card } in products" :key="card.productId">
+          <li v-for="name in card.nutrients?.split(' · ')" :key="name"><i :style="{ background: nutrientColor(name) }"></i>{{ name }}</li>
+        </ul>
       </div>
       <div class="row" :style="columns">
         <div class="title">제형</div>
@@ -98,7 +110,7 @@ h2 { padding: 24px 32px 16px; font-size: 22px; font-weight: 800; }
 h2 span { color: var(--green-600); }
 .scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 32px 24px; }
 .row { display: grid; border-bottom: 1px solid var(--line-light); font-size: 14px; line-height: 1.5; }
-.row > div { padding: 16px 12px; min-width: 0; }
+.row > div, .row > ul { padding: 16px 12px; min-width: 0; }
 .row:last-child { border-bottom: 0; }
 .row > .title { padding-inline: 0; color: var(--text-5); font-size: 13px; font-weight: 700; }
 .head { position: sticky; top: 0; z-index: 1; background: #fff; border-color: var(--line); }
@@ -108,8 +120,11 @@ h2 span { color: var(--green-600); }
 .remove { position: absolute; top: 0; right: 4px; width: 32px; height: 32px; color: var(--text-5); font-size: 20px; }
 .tags { align-content: flex-start; }
 .price { font-size: 18px; font-weight: 800; }
-.cheapest { color: #2563eb; }
-.priciest { color: #dc2626; }
+.best { color: #2563eb; }
+.worst { color: #dc2626; }
+li { display: flex; gap: 6px; }
+li + li { margin-top: 4px; }
+li i { flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; }
 .sub { color: var(--text-4); font-size: 13px; }
 .sub b { color: var(--text); }
 </style>

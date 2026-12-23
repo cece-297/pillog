@@ -106,13 +106,20 @@ function onHealthSaved() {
             <ProductImage :src="product.image" :size="56" />
             <div class="product">
               <p class="brand">{{ product.brandName }}</p>
-              <button type="button" class="name" @click="selected = product">{{ product.productName }}</button>
-              <CautionBadge v-if="product.cautions" :cautions="product.cautions" />
+              <div class="name">
+                <button type="button" @click="selected = product">{{ product.productName }}</button>
+                <CautionBadge v-if="product.cautions" :cautions="product.cautions" />
+              </div>
               <p class="nutrients">{{ product.nutrients }}</p>
             </div>
             <div class="control">
-              <button v-if="deleteMode" type="button" class="delete" :disabled="busyId === product.productId" :aria-label="`${product.productName} 삭제`" @click="remove(product)">삭제</button>
-              <ToggleSwitch v-else :model-value="product.isTaking" :disabled="busyId === product.productId" :label="`${product.productName} 복용 중`" @update:model-value="toggle(product)" />
+              <button v-if="deleteMode" type="button" class="delete" :disabled="busyId === product.productId" :aria-label="`${product.productName} 삭제`" @click="remove(product)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>삭제
+              </button>
+              <div v-else class="switch">
+                <b v-if="!product.isTaking">중단</b>
+                <ToggleSwitch :model-value="product.isTaking" :disabled="busyId === product.productId" :label="`${product.productName} 복용 중`" @update:model-value="toggle(product)" />
+              </div>
               <span>{{ product.isTaking ? `${product.startAt} 시작` : `${product.startAt} ~ ${product.endAt ?? ''}` }}</span>
             </div>
           </li>
@@ -124,7 +131,7 @@ function onHealthSaved() {
       <h2 id="settings-title">설정</h2>
       <div class="setting">
         <div>
-          <strong>애니메이션</strong>
+          <strong>애니메이션</strong> <span class="state" :class="{ on: settings.animation }">{{ settings.animation ? '켜짐' : '꺼짐' }}</span>
           <p>필리가 눈을 깜빡이고 고개를 돌리거나 때론 잠을 자요.</p>
         </div>
         <ToggleSwitch v-model="settings.animation" label="애니메이션" />
@@ -159,12 +166,17 @@ li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; paddin
 .stopped .image, .stopped .product { opacity: 0.65; }
 .product { flex: 1 1 200px; min-width: 0; }
 .brand { font-size: 13px; }
-.name { display: block; margin-bottom: 2px; color: var(--text); font-size: 17px; font-weight: 700; text-align: left; }
+.name { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: var(--text); font-size: 17px; }
+.name button { font-weight: 700; text-align: left; }
 .nutrients { margin-top: 4px; line-height: 1.5; }
 .control { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; margin-left: auto; font-size: 13px; }
-.delete { height: 32px; padding: 0 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-weight: 700; }
+.switch { display: flex; align-items: center; gap: 8px; }
+.switch b { color: var(--text-5); }
+.delete { display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border-radius: 8px; background: #fef2f2; color: #dc2626; font-weight: 700; }
 
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 16px; padding-top: 18px; border-top: 1px solid #eef0f3; }
+.state { margin-left: 4px; color: var(--text-5); font-size: 13px; font-weight: 700; }
+.state.on { color: var(--green-700); }
 .setting p { margin-top: 6px; color: var(--text-3); font-size: 14px; line-height: 1.6; }
 
 @media (max-width: 720px) {

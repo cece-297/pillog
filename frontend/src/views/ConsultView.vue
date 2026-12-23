@@ -4,7 +4,7 @@ import { sendChat } from '../api/chat'
 import { auth } from '../stores/auth'
 import { chat, newRoom } from '../stores/chat'
 import { priceText } from '../format'
-import CautionBox from '../components/CautionBox.vue'
+import ChatCaution from '../components/ChatCaution.vue'
 import CompareToggle from '../components/CompareToggle.vue'
 import PilliCharacter from '../components/PilliCharacter.vue'
 import ProductDetailModal from '../components/ProductDetailModal.vue'
@@ -13,7 +13,7 @@ import StarRating from '../components/StarRating.vue'
 const EXAMPLES = ['피로할 때 좋은 영양제 추천해줘', '비타민 C 제품 비교해서 추천해줘', '액상 제형만 보여줘']
 const WAKE_MS = 1800 // 필리가 깨는 애니메이션 길이
 
-// 백엔드 SafetyWarningDto.type -> CautionBox type
+// 백엔드 SafetyWarningDto.type -> 주의 종류 번호
 const WARNING_TYPES = { CONDITION: 1, INTERACTION: 2, DUPLICATE: 3 }
 
 if (!chat.current) newRoom()
@@ -90,11 +90,20 @@ onBeforeUnmount(() => clearTimeout(wakeTimer))
         <span class="pilli-circle"><PilliCharacter :phase="phase" class="pilli-small" /></span>
         <strong>필리</strong>
         <span class="job">영양제 상담사</span>
-        <p>필리가 <b>복용 중인 영양제</b>와 <b>건강 상태</b>를 함께 확인하며 답해요.</p>
+        <p>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /><path d="m9 12 2 2 4-4" /></svg>
+          <span>필리가 <b>복용 중인 영양제</b>와 <b>건강 상태</b>를 함께 확인하며 답해요.</span>
+        </p>
       </div>
-      <button type="button" class="btn btn-outline new-room" @click="changeRoom()">+ 새 대화</button>
+      <button type="button" class="btn btn-outline new-room" @click="changeRoom()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>새 대화
+      </button>
       <nav aria-label="대화 목록">
-        <button v-for="(room, i) in chat.rooms" :key="i" type="button" :aria-current="room === chat.current" @click="changeRoom(room)">{{ room.title }}</button>
+        <p>대화 목록</p>
+        <button v-for="(room, i) in chat.rooms" :key="i" type="button" :aria-current="room === chat.current" @click="changeRoom(room)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
+          <span>{{ room.title }}</span>
+        </button>
       </nav>
     </aside>
 
@@ -109,7 +118,7 @@ onBeforeUnmount(() => clearTimeout(wakeTimer))
             <div v-if="message.options?.length" class="options">
               <button v-for="option in message.options" :key="option" type="button" :disabled="!isLast(i) || chat.current.sending" @click="send({ option })">{{ option }}</button>
             </div>
-            <CautionBox v-for="warning in message.warnings" :key="warning.name + warning.content" v-bind="warning" />
+            <ChatCaution v-for="warning in message.warnings" :key="warning.name + warning.content" v-bind="warning" />
             <div v-if="message.recommendProducts?.length" class="products">
               <div v-for="(card, order) in message.recommendProducts" :key="card.productId" class="product">
                 <div class="row"><span class="tag">추천 {{ order + 1 }}</span><StarRating :rating="card.rating" :review-cnt="card.reviewCnt" /></div>
@@ -146,23 +155,32 @@ onBeforeUnmount(() => clearTimeout(wakeTimer))
 
 <style scoped>
 .consult { display: flex; height: calc(100dvh - 76px); background: linear-gradient(180deg, #70deb95c 0%, #c7fae95c 91%, #fff 100%); }
-aside { display: flex; flex: 0 0 300px; flex-direction: column; border-right: 1px solid #eef0f3; background: #fff; }
+aside { display: flex; flex: 0 0 360px; flex-direction: column; min-width: 0; border-right: 1px solid #eef0f3; background: #fff; }
 .pilli-box { display: flex; flex-direction: column; align-items: center; padding: 32px 24px 24px; border-bottom: 1px solid var(--line-light); }
-.pilli-circle { display: flex; align-items: center; justify-content: center; width: 136px; height: 136px; margin-bottom: 10px; border-radius: 50%; background: var(--green-50); }
-.pilli-small { width: 84px; height: 125px; }
+.pilli-circle { display: flex; align-items: center; justify-content: center; width: 184px; height: 184px; margin-bottom: 12px; border-radius: 50%; background: var(--green-50); }
+.pilli-small { width: 114px; height: 169px; }
 .pilli-box strong { font-size: 18px; font-weight: 800; }
 .job { margin-top: 2px; color: var(--green-700); font-size: 12px; font-weight: 700; }
-.pilli-box p { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--gray-bg); color: var(--text-3); font-size: 13px; line-height: 1.55; word-break: keep-all; }
-.new-room { flex: none; margin: 20px 16px 12px; }
+.pilli-box p { display: flex; gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--gray-bg); color: var(--text-3); font-size: 13px; line-height: 1.55; word-break: keep-all; }
+.pilli-box p svg { flex: none; margin-top: 1px; }
+.new-room { flex: none; margin: 24px 16px 4px; color: var(--text); }
 nav { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 16px; }
-nav button { width: 100%; margin-bottom: 2px; padding: 10px 12px; overflow: hidden; border-radius: 10px; color: var(--text-3); font-size: 14px; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+nav p { margin: 14px 12px 6px; color: var(--text-5); font-size: 12px; font-weight: 700; }
+nav button { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 2px; padding: 10px 12px; border-radius: 10px; color: var(--text-3); font-size: 14px; text-align: left; }
+nav button svg { flex: none; color: #b0b8c1; }
+nav button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 nav [aria-current='true'] { background: var(--green-50); color: var(--text); font-weight: 700; }
+nav [aria-current='true'] svg { color: var(--green-600); }
 
 main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .messages { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 22px; min-height: 0; overflow-y: auto; padding: 32px max(24px, calc(50% - 376px)) 24px; }
-.bubble { max-width: min(680px, 90%); padding: 16px 20px; font-size: 16px; line-height: 1.65; overflow-wrap: anywhere; }
-.pilli-says { display: flow-root; border-radius: 4px 20px 20px 20px; background: #fff; box-shadow: 0 2px 8px rgba(16, 24, 40, 0.11); }
-.mine { align-self: flex-end; border-radius: 20px 4px 20px 20px; background: var(--green-600); color: #fff; }
+.bubble { position: relative; max-width: min(680px, 90%); padding: 16px 20px; font-size: 16px; line-height: 1.65; overflow-wrap: anywhere; }
+.pilli-says { display: flow-root; border-radius: 0 20px 20px 20px; background: #fff; box-shadow: 0 2px 8px rgba(16, 24, 40, 0.11); }
+.mine { align-self: flex-end; border-radius: 20px 0 20px 20px; background: var(--green-600); color: #fff; }
+/* 말풍선 꼬리 */
+.bubble::before { content: ''; position: absolute; top: 0; width: 12px; height: 16px; background: inherit; }
+.pilli-says::before { left: -10px; clip-path: path('M12 0 H2 Q-0.5 0 1.2 1.8 Q7 8 12 15 Z'); }
+.mine::before { right: -10px; clip-path: path('M0 0 H10 Q12.5 0 10.8 1.8 Q5 8 0 15 Z'); }
 .reply { white-space: pre-line; }
 .error { color: #b91c1c; }
 .waiting { color: var(--text-4); }
@@ -194,6 +212,7 @@ main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
   aside { flex: none; flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid #eef0f3; }
   .pilli-box { display: none; }
   .new-room { margin: 10px; }
+  nav p { display: none; }
   nav { display: flex; gap: 4px; padding: 0 10px 0 0; overflow-x: auto; }
   nav button { flex: none; width: auto; max-width: 180px; margin: 0; }
 }

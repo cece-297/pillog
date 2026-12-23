@@ -5,6 +5,7 @@ import { FUNCTION_TAGS, PRODUCT_SORTS, SHAPES } from '../constants'
 import { showToast } from '../stores/toast'
 import ProductCard from '../components/ProductCard.vue'
 import ProductDetailModal from '../components/ProductDetailModal.vue'
+import SortMenu from '../components/SortMenu.vue'
 
 const MAX_EXCLUDES = 10
 
@@ -103,14 +104,14 @@ watch(sort, load, { immediate: true })
         </div>
       </div>
 
-      <button type="submit" class="submit">검색</button>
+      <button type="submit" class="submit">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>검색
+      </button>
     </form>
 
     <div class="result-head">
       <p v-if="products">총 <span>{{ products.length }}</span>건</p>
-      <select v-model="sort" aria-label="정렬">
-        <option v-for="option in PRODUCT_SORTS" :key="option.value" :value="option.value">{{ option.label }}</option>
-      </select>
+      <SortMenu v-model="sort" :options="PRODUCT_SORTS" class="sort" />
     </div>
 
     <p v-if="error" class="notice">{{ error }}</p>
@@ -149,11 +150,11 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line-light);
 .price { display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border-radius: 12px; background: var(--gray-bg); color: var(--text-3); font-size: 14px; }
 .price input { width: 84px; color: var(--text); font-size: 15px; text-align: right; appearance: textfield; }
 .price input::-webkit-inner-spin-button { display: none; }
-.submit { height: 60px; margin: 4px -28px 0; background: var(--green-600); color: #fff; font-size: 17px; font-weight: 700; }
+.submit { display: flex; align-items: center; justify-content: center; gap: 8px; height: 60px; margin: 4px -28px 0; background: var(--green-600); color: #fff; font-size: 17px; font-weight: 700; }
 
 .result-head { display: flex; align-items: center; min-height: 42px; margin: 32px 4px 16px; font-weight: 700; }
-.result-head span { color: var(--green-700); }
-select { margin-left: auto; padding: 10px; border: 0; border-radius: 10px; background: #fff; color: var(--text-2); font: inherit; font-size: 14px; cursor: pointer; }
+.result-head p span { color: var(--green-700); }
+.sort { margin-left: auto; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 .loading { opacity: 0.5; }
 

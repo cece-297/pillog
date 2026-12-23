@@ -57,7 +57,9 @@ h2 { padding: 26px 32px 18px; border-bottom: 1px solid #eef0f3; font-size: 22px;
 label { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: #f7f8fa; font-size: 14px; white-space: nowrap; cursor: pointer; }
 label:has(:checked) { background: var(--green-50); color: var(--green-700); font-weight: 700; }
 label:has(:focus-visible) { outline: 2px solid var(--green-500); }
-input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--green-500); }
+input { flex: none; width: 18px; height: 18px; margin: 0; border-radius: 50%; background: #d1d6db center / 12px no-repeat; appearance: none; outline: none; cursor: pointer; }
+input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+input:checked { background-color: var(--green-500); }
 .bottom { display: flex; gap: 10px; padding: 16px 32px 24px; border-top: 1px solid var(--line-light); }
 .bottom .btn { flex: 1; height: 52px; border-radius: 14px; font-size: 16px; }
 .bottom .btn-primary { flex: 2; }

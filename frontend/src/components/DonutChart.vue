@@ -4,33 +4,35 @@ import { computed } from 'vue'
 
 const props = defineProps({ items: { type: Array, required: true } })
 
-const COLORS = ['#047857', '#10B981', '#34D399', '#6EE7B7', '#A7F3D0']
+const COLORS = ['#047857', '#10B981', '#34D399', '#6EE7B7', '#A7F3D0', '#D1FAE5']
 const REST_COLOR = '#D1D6DB'
+const ROUND = 2 * Math.PI * 62 // 원 둘레
+const GAP = 3 // 조각 사이 틈
 
-// 성분이 많으면 색으로 구분이 안 돼서, 앞의 5개만 색을 주고 나머지는 '그 외'로 합침
+// 성분이 7개 이상이면 색으로 구분이 안 돼서, 앞의 5개만 색을 주고 나머지는 '그 외'로 합침
+const shownCnt = computed(() => (props.items.length > COLORS.length ? 5 : COLORS.length))
 const slices = computed(() => {
-  const list = props.items.slice(0, COLORS.length).map((item, i) => ({ ...item, color: COLORS[i] }))
-  const rest = props.items.slice(COLORS.length)
+  const list = props.items.slice(0, shownCnt.value).map((item, i) => ({ ...item, color: COLORS[i] }))
+  const rest = props.items.slice(shownCnt.value)
   if (rest.length) list.push({ name: `그 외 ${rest.length}종`, cnt: rest.reduce((sum, item) => sum + item.cnt, 0), color: REST_COLOR })
 
   const total = list.reduce((sum, slice) => sum + slice.cnt, 0)
   let offset = 0
   return list.map((slice) => {
-    const percent = (slice.cnt / total) * 100
-    const result = { ...slice, percent, offset }
-    offset += percent
+    const full = (slice.cnt / total) * ROUND
+    const result = { ...slice, length: list.length > 1 ? Math.max(full - GAP, 1) : ROUND, offset }
+    offset += full
     return result
   })
 })
-const restNames = computed(() => props.items.slice(COLORS.length).map((item) => item.name).join(', '))
+const restNames = computed(() => props.items.slice(shownCnt.value).map((item) => item.name).join(', '))
 </script>
 
 <template>
   <div class="donut">
     <div class="chart">
       <svg viewBox="0 0 160 160" aria-hidden="true">
-        <!-- pathLength=100으로 두면 길이를 %로 그릴 수 있음 -->
-        <circle v-for="slice in slices" :key="slice.name" cx="80" cy="80" r="62" fill="none" stroke-width="22" pathLength="100" :stroke="slice.color" :stroke-dasharray="`${slice.percent} 100`" :stroke-dashoffset="-slice.offset" />
+        <circle v-for="slice in slices" :key="slice.name" cx="80" cy="80" r="62" fill="none" stroke-width="22" :stroke="slice.color" :stroke-dasharray="`${slice.length} ${ROUND}`" :stroke-dashoffset="-slice.offset" />
       </svg>
       <p><strong>{{ items.length }}</strong>종</p>
     </div>
